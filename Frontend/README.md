@@ -26,6 +26,14 @@ This folder is owned by the frontend team. Build the React application here and 
 
 Coordinate API shapes with the backend team before relying on endpoints. Keep frontend dependencies and configuration in this folder.
 
+## API and routing foundation
+
+Copy `.env.example` to `.env.local` to configure the API client. In development, Vite forwards the example `/api` base URL to NestJS on port 3000. In production, configure a same origin reverse proxy for `/api` or set a full API base URL with the corresponding backend CORS configuration. Configure the frontend host to serve `index.html` for client routes.
+
+`apiClient.getHealth(signal?)` is the only available API operation. It verifies the response shape and uses `ApiError.kind` to distinguish cancellation, network failures, validation errors, and access errors. No page calls it automatically.
+
+Protected routes deny access until a verified session can be supplied through `SessionContext`. The route roles describe frontend access requirements. Map backend roles to them only once the authentication and authorization contracts are available.
+
 ## Acceptance flow
 
 On mobile, browse halls without signing in, choose a date and eligible services, then sign in when starting the reservation. Complete the simulated 20% Sham Cash payment and confirm the saved reservation and remaining balance. On desktop, verify the hall owner sees the reservation and monthly report, then verify the site owner can manage the hall and user accounts. A failed or cancelled payment must leave no saved reservation.
