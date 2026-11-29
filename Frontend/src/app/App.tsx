@@ -2,6 +2,7 @@ import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { CheckoutPage } from '@/pages/CheckoutPage';
 import { HallDetailsPage } from '@/pages/HallDetailsPage';
 import { Home } from '@/pages/Home';
 import {
@@ -41,7 +42,7 @@ const router = createBrowserRouter([
               },
               {
                 path: 'checkout',
-                element: <PlaceholderPage title="الحجز والدفع" />,
+                Component: CheckoutPage,
               },
               {
                 path: 'reservations',
