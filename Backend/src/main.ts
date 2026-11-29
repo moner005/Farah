@@ -18,7 +18,7 @@ async function bootstrap(): Promise<void> {
   if (frontendOrigin) {
     app.enableCors({
       origin: frontendOrigin,
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
     });
   }
   app.enableShutdownHooks();

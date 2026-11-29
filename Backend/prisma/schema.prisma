@@ -19,6 +19,43 @@ enum AccountStatus {
   SUSPENDED
 }
 
+enum HallOwnerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum HallStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MealPeriod {
+  NONE
+  LUNCH
+  DINNER
+}
+
+enum HallServiceType {
+  PHOTOGRAPHY
+  DECOR
+  LUNCH
+  DINNER
+  OTHER
+}
+
+enum ReservationStatus {
+  CONFIRMED
+}
+
+enum ReservationPaymentMethod {
+  SHAM_CASH
+}
+
+enum ReservationPaymentStatus {
+  SUCCEEDED
+}
+
 model Account {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email        String        @unique
@@ -29,6 +66,145 @@ model Account {
   status       AccountStatus @default(ACTIVE)
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  hallOwnerApplication HallOwnerApplication?
+  halls Hall[]
+  reservations HallReservation[]
 
   @@map("accounts")
+}
+
+model HallOwnerApplication {
+  id           String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicantId  String                      @unique @map("applicant_id") @db.Uuid
+  hallName     String                      @map("hall_name")
+  location     String
+  contactPhone String                      @map("contact_phone")
+  status       HallOwnerApplicationStatus  @default(PENDING)
+  reason       String?
+  reviewedAt   DateTime?                   @map("reviewed_at") @db.Timestamptz(6)
+  createdAt    DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime                    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  applicant    Account                     @relation(fields: [applicantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("hall_owner_applications")
+}
+
+model Hall {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId     String      @map("owner_id") @db.Uuid
+  name        String
+  description String
+  location    String
+  capacity    Int
+  basePrice   Int         @map("base_price")
+  contactPhone String     @map("contact_phone")
+  photoUrls   String[]    @default([]) @map("photo_urls")
+  status      HallStatus  @default(DRAFT)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  owner       Account     @relation(fields: [ownerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  eventTimes  HallEventTime[]
+  services    HallService[]
+  availability HallAvailability[]
+  reservations HallReservation[]
+
+  @@index([ownerId, createdAt])
+  @@index([status, createdAt])
+  @@map("halls")
+}
+
+model HallEventTime {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hallId     String     @map("hall_id") @db.Uuid
+  time       String     @db.VarChar(5)
+  mealPeriod MealPeriod @default(NONE) @map("meal_period")
+  hall       Hall       @relation(fields: [hallId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([hallId, time])
+  @@map("hall_event_times")
+}
+
+model HallService {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hallId    String          @map("hall_id") @db.Uuid
+  name      String
+  type      HallServiceType
+  price     Int
+  active    Boolean         @default(true)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  hall      Hall            @relation(fields: [hallId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([hallId, active])
+  @@map("hall_services")
+}
+
+model HallAvailability {
+  hallId    String   @map("hall_id") @db.Uuid
+  date      DateTime @db.Date
+  available Boolean  @default(false)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  hall      Hall     @relation(fields: [hallId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([hallId, date])
+  @@map("hall_availability")
+}
+
+model HallReservation {
+  id               String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference        String                    @unique
+  hallId           String                    @map("hall_id") @db.Uuid
+  customerId       String                    @map("customer_id") @db.Uuid
+  hallName         String                    @map("hall_name")
+  customerName     String                    @map("customer_name")
+  customerPhone    String                    @map("customer_phone")
+  eventDate        DateTime                  @map("event_date") @db.Date
+  eventTime        String                    @map("event_time") @db.VarChar(5)
+  status           ReservationStatus         @default(CONFIRMED)
+  paymentMethod    ReservationPaymentMethod  @default(SHAM_CASH) @map("payment_method")
+  basePrice        Int                       @map("base_price")
+  totalPrice       Int                       @map("total_price")
+  depositAmount    Int                       @map("deposit_amount")
+  remainingBalance Int                       @map("remaining_balance")
+  quoteVersion     String                    @map("quote_version") @db.VarChar(64)
+  idempotencyKey   String                    @map("idempotency_key") @db.VarChar(128)
+  requestFingerprint String                  @map("request_fingerprint") @db.VarChar(64)
+  paidAt           DateTime                  @map("paid_at") @db.Timestamptz(6)
+  createdAt        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  hall             Hall                      @relation(fields: [hallId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  customer         Account                   @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  services         ReservationServiceSnapshot[]
+  payment          ReservationPayment?
+
+  @@unique([hallId, eventDate])
+  @@unique([customerId, idempotencyKey])
+  @@index([customerId, createdAt])
+  @@map("hall_reservations")
+}
+
+model ReservationServiceSnapshot {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reservationId String          @map("reservation_id") @db.Uuid
+  sourceServiceId String         @map("source_service_id") @db.Uuid
+  name          String
+  type          HallServiceType
+  price         Int
+  reservation   HallReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([reservationId, sourceServiceId], map: "reservation_snapshots_reservation_service_key")
+  @@map("reservation_service_snapshots")
+}
+
+model ReservationPayment {
+  id            String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reservationId String                    @unique @map("reservation_id") @db.Uuid
+  method        ReservationPaymentMethod
+  status        ReservationPaymentStatus
+  amount        Int
+  paidAt        DateTime                  @map("paid_at") @db.Timestamptz(6)
+  createdAt     DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  reservation   HallReservation           @relation(fields: [reservationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([paidAt])
+  @@map("reservation_payments")
 }

@@ -46,12 +46,42 @@ npm run bootstrap:site-owner
 
 The PostgreSQL auth e2e suite is opt-in. Set `FARAH_TEST_DATABASE_URL` to a dedicated disposable database with the migrations applied, then run `npm run test:e2e`. The suite cleans up only accounts created with its unique test addresses. The health e2e test runs without a database.
 
-## Planned domain areas
+## Hall-owner applications and site administration
 
-- Authentication and account roles for customers, hall owners, and the site owner.
-- Hall listings, owner-scoped hall management, services, and publication state.
-- Availability and booking requests, with one confirmed reservation per hall and date.
-- Sham Cash payment integration and reservation payment records. A reservation is confirmed after the required 20% deposit succeeds.
-- Owner monthly reports and site-wide administration.
+- `POST /api/hall-owner/applications` lets an authenticated customer apply with `hallName`, `location`, and `contactPhone`. An account can apply once. A hall owner can read their saved application through `GET /api/hall-owner/applications/me`, including after approval.
+- `GET /api/site/applications?status=PENDING` lists applications for the site owner. `PATCH /api/site/applications/:id` accepts an `APPROVED` or `REJECTED` decision. Rejection requires a nonblank reason. Approval promotes an active customer to hall owner in the same transaction as the application review.
+- Replaying the saved decision returns the application. A conflicting decision or rejection reason returns a conflict. Simultaneous decisions serialize on the application row so only a saved outcome is returned.
+- `GET /api/site/accounts` supports `role` and `status` filters. `PATCH /api/site/accounts/:id` permits only `name`, `phone`, and `status`. The site owner cannot suspend their own account. Account lists and updates return only public account fields.
 
-The account foundation uses Prisma 7 with the PostgreSQL driver adapter. Agree on request, response, and error shapes with the frontend team before changing the shared API contract.
+All site administration routes require an active `SITE_OWNER` account. Hall-owner application submission requires an active `CUSTOMER` account. Role and account status are read from PostgreSQL on each protected request, so promotion is visible to an existing token and suspension invalidates it.
+
+## Halls, event times, services, and availability
+
+- `GET /api/halls?q=...` and `GET /api/halls/:id` expose only published halls whose owner account is an active hall owner. Search matches hall name or location. Public hall responses include event times and active services, without the owner ID.
+- `POST /api/owner/halls` creates a draft hall for the signed-in hall owner. `GET /api/owner/halls` lists that owner's halls, while a site owner can list all halls. `GET /api/owner/halls/:id` and `PATCH /api/owner/halls/:id` are scoped to the owner or site owner. The site owner can edit listings but cannot transfer ownership.
+- Hall event times use `HH:mm` and a `NONE`, `LUNCH`, or `DINNER` meal period. A draft can be published only when it has at least one event time. Event-time replacement and hall edits are atomic.
+- Hall base prices are whole SYP amounts from 1 through 100,000,000. Extra service prices are whole SYP amounts from 0 through 100,000,000. Public hall responses omit inactive services. Owners can keep services inactive or activate them through their hall dashboard.
+- `GET /api/halls/:id/availability?month=YYYY-MM` and the owner equivalent return one row per calendar day. Dates are blocked unless explicitly opened by the owner. Past dates without a reservation stay blocked. The owner `PUT /api/owner/halls/:id/availability/:date` action opens or blocks a whole date.
+
+Hall detail, service, and availability mutations lock the hall row and recheck current ownership or site-owner access within the transaction. The exported `HallLockService.withHallLock` provides the same row lock for reservation checkout so availability changes and booking claims can be serialized.
+
+## Reservations and monthly reporting
+
+- Set `SHAM_CASH_SIMULATION=true` to enable the local Sham Cash payment simulation. It never contacts Sham Cash or moves real money. The default is off. When enabled, only a `SUCCEEDED` checkout creates a reservation; `FAILED` and `CANCELLED` return a payment status and `reservation: null` without writing records.
+- `POST /api/reservations/quote` validates the future event date and time, the hall's explicitly opened date, and selected active services. A meal service must match the event time's meal period, and at most one meal can be selected. The quote includes itemized prices, a quote version, a deposit of 20% rounded up to a whole SYP, and the balance due.
+- `POST /api/reservations/checkout` requires an `Idempotency-Key` and the current `quoteVersion`. A successful payment simulation atomically saves the confirmed reservation, immutable hall/customer/service/price snapshots, and one Sham Cash deposit record. The remainder is informational and is not charged or collected by this flow.
+- The same customer, key, and canonical request return the saved reservation on retries, including after hall prices or publication change. Reusing the key with different request data returns `409`. One confirmed reservation per hall/date is enforced in PostgreSQL and serialized with the same hall lock used by availability edits.
+- `GET /api/reservations` and `GET /api/reservations/:id` show only the signed-in customer's reservations. Hall owners can view reservations and monthly reports for their halls; site owners can view any hall and filter site-wide reservations. Reports count bookings and outstanding display balances by event date in `Asia/Damascus`; deposits are grouped by the successful payment timestamp in that timezone.
+- Availability responses overlay booked dates as `BOOKED`. Owners and site owners receive `409` if they try to open or block a booked day.
+
+The PostgreSQL e2e suite also covers reservations when `FARAH_TEST_DATABASE_URL` points to a disposable database with all migrations applied. Test teardown removes only its reservations/payments before its fixture halls and accounts.
+
+## Frontend handoff and local walkthrough
+
+Use [openapi.yaml](openapi.yaml) for requests, responses, and bearer authentication. Set `FRONTEND_ORIGIN` to the origin running the React client. Checkout requests include the `Idempotency-Key` header.
+
+1. Bootstrap the site owner, register a customer account, and use that customer account to apply as a hall owner. Sign in as the site owner and approve the application.
+2. Use the approved account to register and publish a hall. Add a dinner event time and a dinner service, and open a future date.
+3. Sign in as a separate customer, quote the date with dinner, and complete simulated checkout. Check the customer's reservation list, the venue's booked date, and the owner's monthly report.
+
+Use disposable PostgreSQL data for this walkthrough. Configure `SHAM_CASH_SIMULATION=true` when running checkout scenarios.
