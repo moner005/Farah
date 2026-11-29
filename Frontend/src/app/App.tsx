@@ -1,5 +1,6 @@
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { Home } from '@/pages/Home';
 import {
   ForbiddenPage,
   NotFoundPage,
@@ -16,15 +17,7 @@ const router = createBrowserRouter([
         Component: Outlet,
         ErrorBoundary: RouteErrorPage,
         children: [
-          {
-            index: true,
-            element: (
-              <PlaceholderPage
-                title="فرح"
-                description="مساحتكم لحجز قاعات الأفراح في اللاذقية"
-              />
-            ),
-          },
+          { index: true, Component: Home },
           { path: 'halls', element: <PlaceholderPage title="قاعات الأفراح" /> },
           {
             path: 'halls/:hallId',

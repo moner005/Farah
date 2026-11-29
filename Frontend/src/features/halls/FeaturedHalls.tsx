@@ -1,0 +1,117 @@
+import { ArrowLeft, ImageOff } from 'lucide-react';
+import { Link } from 'react-router';
+import {
+  Container,
+  ErrorState,
+  LoadingSpinner,
+  Skeleton,
+} from '@/components/ui';
+import { HallCard, type HallCardProps } from './HallCard';
+
+type FeaturedHallsState =
+  | { status: 'unavailable' }
+  | { status: 'loading' }
+  | { status: 'error'; retry: () => void }
+  | { status: 'ready'; halls: readonly (HallCardProps & { id: string })[] };
+
+function FeaturedNotice({ children }: { children: string }) {
+  return (
+    <div className="border-gold/35 bg-ivory flex w-fit max-w-full items-center gap-3 rounded-control border px-4 py-2.5">
+      <ImageOff aria-hidden="true" className="text-gold-dark size-4 shrink-0" />
+      <p className="text-muted text-sm leading-6">{children}</p>
+    </div>
+  );
+}
+
+function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
+  switch (state.status) {
+    case 'unavailable':
+      return <FeaturedNotice>عرض القاعات غير متاح حالياً.</FeaturedNotice>;
+    case 'loading':
+      return (
+        <div>
+          <LoadingSpinner
+            className="text-emerald mb-4"
+            label="جارٍ تحميل القاعات"
+          />
+          <div
+            aria-hidden="true"
+            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {[1, 2, 3].map((item) => (
+              <Skeleton key={item} className="aspect-[4/3]" />
+            ))}
+          </div>
+        </div>
+      );
+    case 'error':
+      return (
+        <ErrorState
+          title="تعذّر تحميل القاعات"
+          action={
+            <button
+              type="button"
+              onClick={state.retry}
+              className="text-emerald min-h-11 px-3 font-bold underline underline-offset-4"
+            >
+              إعادة المحاولة
+            </button>
+          }
+        />
+      );
+    case 'ready':
+      return state.halls.length ? (
+        <>
+          {state.halls.map(({ id, ...hall }) => (
+            <HallCard key={id} {...hall} />
+          ))}
+        </>
+      ) : (
+        <FeaturedNotice>لا توجد قاعات مميزة حالياً.</FeaturedNotice>
+      );
+  }
+}
+
+export function FeaturedHalls({ state }: { state: FeaturedHallsState }) {
+  return (
+    <section
+      className="home-featured bg-ivory relative isolate overflow-clip py-section"
+      aria-labelledby="featured-halls-title"
+    >
+      <div aria-hidden="true" className="home-featured-arch home-parallax" />
+      <Container size="wide">
+        <div
+          data-reveal="start"
+          className="border-gold/40 mb-6 flex flex-col items-start justify-between gap-5 border-b pb-6 sm:flex-row sm:items-end sm:pb-8"
+        >
+          <div>
+            <div aria-hidden="true" className="home-ornament mb-5" />
+            <h2
+              id="featured-halls-title"
+              className="text-emerald-dark text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
+            >
+              قاعات تليق بفرحتك
+            </h2>
+          </div>
+          <Link
+            to="/halls"
+            className="home-cta text-emerald border-emerald/60 hover:bg-emerald hover:text-ivory focus-visible:outline-gold-dark inline-flex min-h-11 shrink-0 items-center gap-3 rounded-control border px-5 font-bold"
+          >
+            عرض جميع القاعات
+            <ArrowLeft aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+        <div
+          data-reveal="stagger"
+          className={
+            state.status === 'ready' && state.halls.length
+              ? 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3'
+              : undefined
+          }
+        >
+          <FeaturedHallsContent state={state} />
+        </div>
+      </Container>
+    </section>
+  );
+}

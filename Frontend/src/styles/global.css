@@ -88,6 +88,72 @@ h6 {
   background: var(--color-gold-light);
 }
 
+.home-hero {
+  background:
+    radial-gradient(ellipse at 50% 5%, var(--color-emerald), transparent 72%),
+    var(--color-emerald-dark);
+}
+
+.hero-arches::before,
+.hero-arches::after {
+  position: absolute;
+  content: '';
+  inset-inline: 0;
+  margin-inline: auto;
+  inset-block-start: clamp(6rem, 19vh, 13rem);
+  width: min(82vw, 56rem);
+  height: 115%;
+  border: 1px solid
+    color-mix(in oklab, var(--color-gold-light) 29%, transparent);
+  border-radius: 50% 50% 0 0 / min(38vw, 25rem) min(38vw, 25rem) 0 0;
+}
+
+.hero-arches::after {
+  width: min(88vw, 59rem);
+  inset-block-start: clamp(5.3rem, 17vh, 12rem);
+  opacity: 0.48;
+}
+
+.hero-overlay {
+  background:
+    radial-gradient(
+      ellipse max(24rem, 25vw) 27% at 50% 55%,
+      rgb(7 31 25 / 26%) 62%,
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      rgb(7 31 25 / 52.5%),
+      rgb(10 40 32 / 52.5%) 49%,
+      rgb(7 31 25 / 58.8%)
+    );
+}
+
+.hero-arches {
+  z-index: 1;
+}
+
+.hero-content {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-content {
+    animation: hero-entrance 780ms var(--ease-luxury) both;
+  }
+
+  @keyframes hero-entrance {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
