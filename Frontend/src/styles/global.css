@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+:root {
+  font-family: 'Tajawal', sans-serif;
+  color: #242c28;
+  background: #f7f5ef;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Noto Naskh Arabic', serif;
+}
