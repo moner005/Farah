@@ -1,30 +1,25 @@
 import { ArrowLeft, ReceiptText } from 'lucide-react';
 import { Button, Card, ErrorState, LoadingSpinner } from '@/components/ui';
-import type { CheckoutQuote, CheckoutState } from './checkoutModel';
-
-const syp = new Intl.NumberFormat('ar-SY', {
-  style: 'currency',
-  currency: 'SYP',
-});
+import {
+  formatSyp,
+  type CheckoutQuote,
+  type CheckoutState,
+} from './checkoutModel';
 
 function Amount({ value }: { value?: number }) {
   return value === undefined ? (
     <span className="text-muted">غير متاح</span>
   ) : (
-    <bdi>{syp.format(value)}</bdi>
+    <bdi>{formatSyp(value)}</bdi>
   );
 }
 
 export function BookingSummary({
   quote,
   state,
-  canContinue,
-  formId,
 }: {
   quote: CheckoutQuote | null;
   state: CheckoutState<CheckoutQuote>;
-  canContinue: boolean;
-  formId: string;
 }) {
   return (
     <aside
@@ -105,25 +100,13 @@ export function BookingSummary({
             }
           />
         )}
-        <Button
-          type="submit"
-          form={formId}
-          variant="gold"
-          size="lg"
-          fullWidth
-          disabled={!canContinue}
-          className="mt-6"
+        <a
+          href="#checkout-payment"
+          className="text-emerald hover:bg-ivory border-gold/45 mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-3 text-center font-bold transition-colors"
         >
-          المتابعة إلى شام كاش
+          عرض طريقة الدفع
           <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
-        </Button>
-        {!canContinue && (
-          <p className="text-muted mt-3 text-sm leading-6">
-            {quote
-              ? 'المتابعة إلى الدفع غير متاحة حالياً.'
-              : 'يلزم عرض سعر مؤكد من نظام الحجز قبل المتابعة.'}
-          </p>
-        )}
+        </a>
       </Card>
     </aside>
   );

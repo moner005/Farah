@@ -40,6 +40,15 @@ const dateLabel = new Intl.DateTimeFormat('ar-SY', {
   timeZone: 'UTC',
 });
 
+const syp = new Intl.NumberFormat('ar-SY', {
+  style: 'currency',
+  currency: 'SYP',
+});
+
+export function formatSyp(amount: number) {
+  return syp.format(amount);
+}
+
 export function formatCheckoutDate(date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const value = new Date(`${date}T00:00:00Z`);

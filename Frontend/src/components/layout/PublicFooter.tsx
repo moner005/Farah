@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Container } from '@/components/ui/Container';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 const links = [
   { to: '/', label: 'الرئيسية' },
@@ -17,9 +18,9 @@ export function PublicFooter() {
         <Link
           to="/"
           aria-label="فرح، الرئيسية"
-          className="font-heading text-gold-light text-5xl leading-none font-bold focus-visible:outline-gold-light"
+          className="inline-flex rounded-sm focus-visible:outline-gold-light"
         >
-          فرح
+          <BrandLogo placement="footer" decorative />
         </Link>
         <nav aria-label="روابط التذييل" className="flex flex-wrap gap-x-6">
           {links.map(({ to, label }) => (

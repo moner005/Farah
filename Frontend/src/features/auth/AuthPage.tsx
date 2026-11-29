@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { ApiError } from '@/api/client';
 import { Button, Input, LoadingSpinner } from '@/components/ui';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { authDestination } from './authDestination';
 import { PasswordField } from './PasswordField';
 import { useAuth } from './session';
@@ -112,11 +113,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
       className="auth-layout border-gold/35 bg-surface shadow-lift mx-auto grid max-w-6xl overflow-hidden rounded-dialog border lg:grid-cols-[0.88fr_1.12fr]"
     >
       <header className="auth-aside bg-emerald-dark text-ivory relative isolate overflow-hidden px-card py-9 sm:px-10 sm:py-12 lg:flex lg:flex-col lg:justify-center lg:py-20">
-        <div
-          className="auth-wordmark font-heading text-gold-light mb-6 text-5xl leading-none font-bold"
-          aria-hidden="true"
-        >
-          فرح
+        <div className="auth-wordmark mb-6">
+          <BrandLogo placement="auth" />
         </div>
         <h1
           id="auth-title"

@@ -1,5 +1,5 @@
 import { ArrowLeft, CalendarDays, ShieldCheck } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import {
   Button,
@@ -11,6 +11,9 @@ import {
   Select,
 } from '@/components/ui';
 import { BookingSummary } from './BookingSummary';
+import { BookingConfirmation } from './BookingConfirmation';
+import { ShamCashPayment } from './ShamCashPayment';
+import type { PaymentState, SubmitPayment } from './paymentModel';
 import {
   formatCheckoutDate,
   matchesQuote,
@@ -27,6 +30,7 @@ const steps = [
   { id: 'checkout-event', number: '١', label: 'الموعد والخدمات' },
   { id: 'checkout-contact', number: '٢', label: 'بيانات التواصل' },
   { id: 'checkout-review', number: '٣', label: 'مراجعة الحجز' },
+  { id: 'checkout-payment', number: '٤', label: 'طريقة الدفع' },
 ];
 
 type Props = {
@@ -35,7 +39,7 @@ type Props = {
   eventState: CheckoutState<CheckoutEvent>;
   quoteState: CheckoutState<CheckoutQuote>;
   onSelectionChange?: (selection: QuoteSelection) => void;
-  onContinue?: (contact: CheckoutContact, quote: CheckoutQuote) => void;
+  submitPayment?: SubmitPayment;
 };
 
 export function CheckoutView({
@@ -44,9 +48,13 @@ export function CheckoutView({
   eventState,
   quoteState,
   onSelectionChange,
-  onContinue,
+  submitPayment,
 }: Props) {
   const formId = useId();
+  const inFlight = useRef(false);
+  const [payment, setPayment] = useState<PaymentState>({ status: 'idle' });
+  const [selectedPayment, setSelectedPayment] = useState(false);
+  const [blockedQuote, setBlockedQuote] = useState<CheckoutQuote | null>(null);
   const [draft, setDraft] = useState(() => contact);
   const [timeId, setTimeId] = useState(selection?.time ?? '');
   const [selectedServices, setSelectedServices] = useState<readonly string[]>(
@@ -73,9 +81,17 @@ export function CheckoutView({
     matchesQuote(quoteState.data, quoteSelection)
       ? quoteState.data
       : null;
-  const canContinue = Boolean(
+  const needsReview =
+    blockedQuote !== null && (!quote || blockedQuote === quote);
+  const displayQuote = needsReview ? null : quote;
+  const processing = payment.status === 'processing';
+  const canPay = Boolean(
     quote &&
-    onContinue &&
+    submitPayment &&
+    selectedPayment &&
+    !needsReview &&
+    !processing &&
+    payment.status !== 'unresolved' &&
     draft.name.trim() &&
     draft.email.trim() &&
     draft.phone.trim(),
@@ -93,18 +109,44 @@ export function CheckoutView({
     onSelectionChange?.({ ...selection, time: next.id, serviceIds: remaining });
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canContinue || !quote) return;
-    onContinue?.(
-      {
-        name: draft.name.trim(),
-        email: draft.email.trim(),
-        phone: draft.phone.trim(),
-      },
-      quote,
-    );
+    if (inFlight.current || !canPay || !quote || !submitPayment) return;
+
+    inFlight.current = true;
+    setPayment({ status: 'processing' });
+    try {
+      const outcome = await submitPayment({
+        method: 'sham-cash',
+        quote,
+        contact: {
+          name: draft.name.trim(),
+          email: draft.email.trim(),
+          phone: draft.phone.trim(),
+        },
+      });
+      if (
+        outcome.status === 'availability-conflict' ||
+        outcome.status === 'quote-changed'
+      ) {
+        setBlockedQuote(quote);
+      }
+      setPayment(
+        outcome.status === 'confirmed' &&
+          !outcome.reservation.reservationId.trim()
+          ? { status: 'unresolved' }
+          : outcome,
+      );
+    } catch {
+      // A lost response does not establish whether the server accepted the payment.
+      setPayment({ status: 'unresolved' });
+    } finally {
+      inFlight.current = false;
+    }
   }
+
+  if (payment.status === 'confirmed')
+    return <BookingConfirmation reservation={payment.reservation} />;
 
   return (
     <div className="checkout-page space-y-7 sm:space-y-9">
@@ -119,7 +161,7 @@ export function CheckoutView({
       </header>
 
       <nav aria-label="خطوات الحجز">
-        <ol className="checkout-steps border-gold/35 bg-surface grid gap-px overflow-hidden rounded-card border sm:grid-cols-3">
+        <ol className="checkout-steps border-gold/35 bg-surface grid gap-px overflow-hidden rounded-card border sm:grid-cols-4">
           {steps.map(({ id, number, label }) => (
             <li key={id}>
               <a
@@ -214,6 +256,7 @@ export function CheckoutView({
                   <>
                     <Select
                       label="وقت بدء المناسبة"
+                      disabled={processing}
                       value={time?.id ?? ''}
                       onChange={(e) =>
                         changeOptions(e.currentTarget.value, validServices)
@@ -231,7 +274,10 @@ export function CheckoutView({
                       ))}
                     </Select>
                     {time && (
-                      <fieldset className="mt-5 space-y-2">
+                      <fieldset
+                        disabled={processing}
+                        className="mt-5 space-y-2"
+                      >
                         <legend className="text-emerald-dark mb-2 font-bold">
                           الخدمات الإضافية
                         </legend>
@@ -310,7 +356,10 @@ export function CheckoutView({
                   بيانات التواصل
                 </h2>
               </div>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <fieldset
+                disabled={processing}
+                className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2"
+              >
                 <div className="sm:col-span-2">
                   <Input
                     label="الاسم الكامل"
@@ -344,17 +393,27 @@ export function CheckoutView({
                     setDraft({ ...draft, phone: e.currentTarget.value })
                   }
                 />
-              </div>
+              </fieldset>
             </Card>
           </section>
         </form>
-        <BookingSummary
-          quote={quote}
-          state={quoteState}
-          canContinue={canContinue}
-          formId={formId}
-        />
+        <BookingSummary quote={displayQuote} state={quoteState} />
       </div>
+      <ShamCashPayment
+        formId={formId}
+        depositSyp={displayQuote?.depositSyp}
+        state={payment}
+        selected={selectedPayment}
+        onSelect={() => setSelectedPayment(true)}
+        canPay={canPay}
+        paymentAvailable={Boolean(submitPayment)}
+        needsReview={needsReview}
+        onRefreshQuote={
+          onSelectionChange && quoteSelection
+            ? () => onSelectionChange(quoteSelection)
+            : undefined
+        }
+      />
     </div>
   );
 }

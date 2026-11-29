@@ -20,6 +20,7 @@ export type AuthContext = {
     signal: AbortSignal,
   ) => Promise<Account>;
   logout: () => void;
+  syncAccount: (accessToken: string, user: Account) => void;
 };
 
 export const SessionContext = createContext<AuthContext | null>(null);

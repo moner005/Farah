@@ -4,7 +4,13 @@ import { LoginPage, RegisterPage } from '@/features/auth/AuthPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { HallDetailsPage } from '@/pages/HallDetailsPage';
+import { HallOwnerApplicationPage } from '@/pages/HallOwnerApplicationPage';
 import { Home } from '@/pages/Home';
+import { ProfilePage } from '@/pages/ProfilePage';
+import {
+  ReservationDetailsPage,
+  ReservationsPage,
+} from '@/pages/ReservationsPages';
 import {
   ForbiddenPage,
   NotFoundPage,
@@ -31,14 +37,14 @@ const router = createBrowserRouter([
           { path: 'register', Component: RegisterPage },
           {
             path: 'apply',
-            element: <PlaceholderPage title="طلب الانضمام لأصحاب القاعات" />,
+            Component: HallOwnerApplicationPage,
           },
           {
             element: <RequireAccess />,
             children: [
               {
                 path: 'profile',
-                element: <PlaceholderPage title="الملف الشخصي" />,
+                Component: ProfilePage,
               },
               {
                 path: 'checkout',
@@ -46,11 +52,11 @@ const router = createBrowserRouter([
               },
               {
                 path: 'reservations',
-                element: <PlaceholderPage title="حجوزاتي" />,
+                Component: ReservationsPage,
               },
               {
                 path: 'reservations/:id',
-                element: <PlaceholderPage title="تفاصيل الحجز" />,
+                Component: ReservationDetailsPage,
               },
             ],
           },

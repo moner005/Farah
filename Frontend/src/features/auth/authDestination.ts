@@ -11,7 +11,7 @@ export function authDestination(role: Role, state: unknown) {
       from !== null &&
       'pathname' in from &&
       typeof from.pathname === 'string' &&
-      /^\/(?:checkout|profile|reservations(?:\/[^/\\?#]+)?)$/.test(
+      /^\/(?:apply|checkout|profile|reservations(?:\/[^/\\?#]+)?)$/.test(
         from.pathname,
       )
     ) {

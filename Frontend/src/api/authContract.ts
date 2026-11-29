@@ -11,6 +11,8 @@ export type Account = {
 
 export type Credentials = { email: string; password: string };
 export type Registration = Credentials & { name: string; phone: string };
+export type ProfileUpdate =
+  { name: string; phone?: string } | { name?: string; phone: string };
 
 type SessionResponse = {
   accessToken: string;

@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { Container } from '@/components/ui/Container';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useAuth } from '@/features/auth/session';
 import { cn } from '@/utils/cn';
 
@@ -73,13 +74,19 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
           aria-label="فرح، الرئيسية"
           onClick={() => setMenuOpen(false)}
           className={cn(
-            'font-heading shrink-0 text-[2.8rem] leading-none font-bold',
-            transparent
-              ? 'text-gold-light focus-visible:outline-gold-light'
-              : 'text-gold-dark',
+            'shrink-0 rounded-sm',
+            transparent && 'focus-visible:outline-gold-light',
           )}
         >
-          فرح
+          <BrandLogo
+            placement="navbar"
+            decorative
+            className={
+              transparent
+                ? 'drop-shadow-[0_1px_4px_rgb(16_55_45/0.75)]'
+                : undefined
+            }
+          />
         </NavLink>
         <button
           ref={toggleRef}

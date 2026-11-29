@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ApiError, apiClient } from '@/api/client';
 import type { Account, Credentials, Registration } from '@/api/authContract';
 import { SessionContext, type Session } from './session';
@@ -19,10 +19,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initial ? { status: 'loading' } : { status: 'anonymous' },
   );
 
-  function logout() {
+  const logout = useCallback(() => {
     saveSession(null);
     setSession({ status: 'anonymous' });
-  }
+  }, []);
+
+  const syncAccount = useCallback((accessToken: string, user: Account) => {
+    setSession((current) =>
+      current.status === 'authenticated' &&
+      current.accessToken === accessToken &&
+      current.expiresAt > Date.now() &&
+      current.user.id === user.id &&
+      user.status === 'ACTIVE'
+        ? { ...current, user }
+        : current,
+    );
+  }, []);
 
   useEffect(() => {
     if (!initial) {
@@ -65,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', expire);
       document.removeEventListener('visibilitychange', expire);
     };
-  }, [expiresAt]);
+  }, [expiresAt, logout]);
 
   async function authenticate(
     request: () => ReturnType<typeof apiClient.login>,
@@ -99,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register: (registration: Registration, signal: AbortSignal) =>
           authenticate(() => apiClient.register(registration, signal), signal),
         logout,
+        syncAccount,
       }}
     >
       {children}

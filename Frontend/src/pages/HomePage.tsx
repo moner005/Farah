@@ -73,17 +73,27 @@ export function HomePage() {
         </div>
         <h1
           id="hero-title"
-          className="mx-auto max-w-[14ch] text-[clamp(3.15rem,9vw,8.25rem)] leading-[1.15] font-bold text-balance sm:max-w-none"
+          className="hero-title flex flex-wrap items-center justify-center gap-x-[0.25em] gap-y-2 text-[clamp(2.75rem,7.1vw,6.5rem)] leading-[1.13] font-normal"
         >
-          لأن لكل فرحة حكاية
+          <span className="basis-full whitespace-nowrap sm:basis-auto">
+            لأن لكل
+          </span>
+          <img
+            src="/images/logo-arabic.png"
+            width={402}
+            height={252}
+            alt="فرحة"
+            className="hero-title-logo h-[clamp(3.5rem,7vw,6rem)] w-auto shrink-0 object-contain"
+          />
+          <span className="whitespace-nowrap">حكاية</span>
         </h1>
-        <p className="mx-auto mt-5 max-w-lg text-lg leading-loose text-pretty sm:mt-7 sm:text-xl">
+        <p className="mx-auto mt-5 max-w-lg text-base leading-[1.85] font-normal text-pretty sm:mt-7 sm:text-lg">
           اكتشف أجمل قاعات الأفراح في اللاذقية، واختر المكان الذي يليق بليلة
           عمرك.
         </p>
         <Link
           to="/halls"
-          className="bg-gold-light text-emerald-dark hover:bg-ivory mt-8 inline-flex min-h-13 items-center justify-center gap-4 rounded-control px-8 py-3 text-lg font-bold transition-colors duration-(--motion-base) focus-visible:outline-gold-light sm:mt-10"
+          className="bg-gold-light text-emerald-dark hover:bg-ivory mt-8 inline-flex min-h-13 items-center justify-center gap-4 rounded-control px-8 py-3 text-base leading-snug font-medium transition-colors duration-(--motion-base) focus-visible:outline-gold-light sm:mt-10 sm:text-lg"
         >
           تصفّح القاعات
           <ArrowLeft aria-hidden="true" className="size-5" />

@@ -2,6 +2,7 @@ import {
   decodeAccount,
   decodeSession,
   type Credentials,
+  type ProfileUpdate,
   type Registration,
 } from './authContract';
 
@@ -76,18 +77,16 @@ function endpointUrl(path: string): URL {
   }
 }
 
+type RequestOptions = { signal?: AbortSignal; accessToken?: string } & (
+  | { method?: 'GET'; body?: never }
+  | { method: 'POST'; body: Credentials | Registration }
+  | { method: 'PATCH'; body: ProfileUpdate }
+);
+
 async function request<T>(
   path: string,
   decode: (body: unknown) => T | undefined,
-  {
-    signal,
-    body,
-    accessToken,
-  }: {
-    signal?: AbortSignal;
-    body?: Credentials | Registration;
-    accessToken?: string;
-  },
+  { signal, body, accessToken, method = 'GET' }: RequestOptions,
 ): Promise<T> {
   const url = endpointUrl(path);
   try {
@@ -95,7 +94,7 @@ async function request<T>(
     if (body) headers.set('Content-Type', 'application/json');
     if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
     const response = await fetch(url, {
-      method: body ? 'POST' : 'GET',
+      method,
       body: body ? JSON.stringify(body) : undefined,
       signal,
       headers,
@@ -144,15 +143,32 @@ export const apiClient = {
     );
   },
   login(credentials: Credentials, signal?: AbortSignal) {
-    return request('auth/login', decodeSession, { body: credentials, signal });
+    return request('auth/login', decodeSession, {
+      method: 'POST',
+      body: credentials,
+      signal,
+    });
   },
   register(registration: Registration, signal?: AbortSignal) {
     return request('auth/register', decodeSession, {
+      method: 'POST',
       body: registration,
       signal,
     });
   },
   getCurrentAccount(accessToken: string, signal?: AbortSignal) {
     return request('auth/me', decodeAccount, { accessToken, signal });
+  },
+  updateCurrentAccount(
+    accessToken: string,
+    body: ProfileUpdate,
+    signal?: AbortSignal,
+  ) {
+    return request('auth/me', decodeAccount, {
+      method: 'PATCH',
+      body,
+      accessToken,
+      signal,
+    });
   },
 };

@@ -23,6 +23,15 @@
   content: '';
 }
 
+.checkout-payment-banner {
+  background-image: radial-gradient(
+    ellipse at 10% 70%,
+    var(--color-emerald),
+    transparent 70%
+  );
+  border-block-end: 1px solid var(--color-gold);
+}
+
 .checkout-steps li + li {
   border-block-start: 1px solid
     color-mix(in oklab, var(--color-gold) 26%, transparent);
@@ -49,7 +58,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .checkout-banner {
+  .checkout-banner,
+  .checkout-payment-banner {
     animation: checkout-enter 850ms var(--ease-luxury) both;
   }
 
