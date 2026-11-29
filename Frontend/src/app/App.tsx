@@ -1,5 +1,6 @@
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { HallDetailsPage } from '@/pages/HallDetailsPage';
 import { Home } from '@/pages/Home';
 import {
   ForbiddenPage,
@@ -21,7 +22,7 @@ const router = createBrowserRouter([
           { path: 'halls', element: <PlaceholderPage title="قاعات الأفراح" /> },
           {
             path: 'halls/:hallId',
-            element: <PlaceholderPage title="تفاصيل القاعة" />,
+            Component: HallDetailsPage,
           },
           { path: 'login', element: <PlaceholderPage title="تسجيل الدخول" /> },
           { path: 'register', element: <PlaceholderPage title="إنشاء حساب" /> },
