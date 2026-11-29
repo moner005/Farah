@@ -12,6 +12,7 @@
   --color-surface: #ffffff;
   --color-muted: #58675e;
   --color-border: #d9ddd5;
+  --color-control-border: #879489;
   --color-danger: #a43232;
   --color-danger-soft: #fdf0ed;
 
@@ -19,6 +20,7 @@
   --font-heading: 'Noto Naskh Arabic', Georgia, serif;
 
   --spacing-page: clamp(1rem, 4vw, 4rem);
+  --spacing-page-block: clamp(2.5rem, 5.5vw, 5rem);
   --spacing-section: clamp(3.5rem, 7vw, 7rem);
   --spacing-card: clamp(1.25rem, 2vw, 2rem);
 

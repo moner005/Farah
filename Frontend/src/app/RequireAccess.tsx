@@ -1,7 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import type { Role } from '@/api/authContract';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { useAuth } from '@/features/auth/session';
+import { Card } from '@/components/ui/Card';
+import { canAccessRole, useAuth } from '@/features/auth/session';
 import { ForbiddenPage } from '@/pages/RoutePages';
 
 export function RequireAccess({ role }: { role?: Role }) {
@@ -10,7 +11,15 @@ export function RequireAccess({ role }: { role?: Role }) {
 
   switch (session.status) {
     case 'loading':
-      return <LoadingSpinner size="lg" />;
+      return (
+        <Card variant="outlined" className="mx-auto max-w-md">
+          <LoadingSpinner
+            size="lg"
+            label="جارٍ التحقق من جلسة الدخول"
+            className="text-emerald"
+          />
+        </Card>
+      );
     case 'error':
     case 'anonymous':
       return (
@@ -27,7 +36,7 @@ export function RequireAccess({ role }: { role?: Role }) {
         />
       );
     case 'authenticated':
-      return role && session.user.role !== role ? (
+      return !canAccessRole(session.user.role, role) ? (
         <ForbiddenPage />
       ) : (
         <Outlet />

@@ -13,11 +13,13 @@ import {
 } from '@/pages/ReservationsPages';
 import {
   ForbiddenPage,
+  HallsPage,
   NotFoundPage,
   PlaceholderPage,
   RouteErrorPage,
 } from '@/pages/RoutePages';
 import { RequireAccess } from './RequireAccess';
+import { dashboardRoutes } from './dashboardRoutes';
 
 const router = createBrowserRouter([
   {
@@ -28,7 +30,7 @@ const router = createBrowserRouter([
         ErrorBoundary: RouteErrorPage,
         children: [
           { index: true, Component: Home },
-          { path: 'halls', element: <PlaceholderPage title="قاعات الأفراح" /> },
+          { path: 'halls', Component: HallsPage },
           {
             path: 'halls/:hallId',
             Component: HallDetailsPage,
@@ -64,8 +66,10 @@ const router = createBrowserRouter([
             element: <RequireAccess role="HALL_OWNER" />,
             children: [
               {
-                path: 'owner/*',
-                element: <PlaceholderPage title="لوحة صاحب القاعة" />,
+                path: `${dashboardRoutes.HALL_OWNER.path}/*`,
+                element: (
+                  <PlaceholderPage title={dashboardRoutes.HALL_OWNER.label} />
+                ),
               },
             ],
           },
@@ -73,8 +77,10 @@ const router = createBrowserRouter([
             element: <RequireAccess role="SITE_OWNER" />,
             children: [
               {
-                path: 'admin/*',
-                element: <PlaceholderPage title="لوحة إدارة الموقع" />,
+                path: `${dashboardRoutes.SITE_OWNER.path}/*`,
+                element: (
+                  <PlaceholderPage title={dashboardRoutes.SITE_OWNER.label} />
+                ),
               },
             ],
           },

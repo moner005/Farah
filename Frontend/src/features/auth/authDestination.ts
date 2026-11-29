@@ -1,8 +1,9 @@
 import type { Role } from '@/api/authContract';
+import { dashboardForRole } from '@/app/dashboardRoutes';
 
 export function authDestination(role: Role, state: unknown) {
-  if (role === 'HALL_OWNER') return '/owner';
-  if (role === 'SITE_OWNER') return '/admin';
+  const dashboard = dashboardForRole(role);
+  if (dashboard) return dashboard.path;
 
   if (typeof state === 'object' && state !== null && 'from' in state) {
     const from = state.from;

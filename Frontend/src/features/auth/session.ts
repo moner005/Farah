@@ -1,5 +1,10 @@
 import { createContext, useContext } from 'react';
-import type { Account, Credentials, Registration } from '@/api/authContract';
+import type {
+  Account,
+  Credentials,
+  Registration,
+  Role,
+} from '@/api/authContract';
 
 export type Session =
   | { status: 'loading' }
@@ -24,6 +29,10 @@ export type AuthContext = {
 };
 
 export const SessionContext = createContext<AuthContext | null>(null);
+
+export function canAccessRole(actual: Role, required?: Role) {
+  return required === undefined || actual === required;
+}
 
 export function useAuth() {
   const auth = useContext(SessionContext);

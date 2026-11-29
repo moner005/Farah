@@ -22,7 +22,7 @@ export function FieldFrame({
       <label htmlFor={id} className="text-ink block text-sm font-bold">
         {label}
         {required && (
-          <span className="text-danger me-1" aria-hidden="true">
+          <span className="text-danger ms-1" aria-hidden="true">
             *
           </span>
         )}

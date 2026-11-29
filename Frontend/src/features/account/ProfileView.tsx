@@ -102,7 +102,7 @@ function ProfileForm({ user, save }: { user: Account; save: Save }) {
   }
 
   return (
-    <Card variant="elevated" className="account-reveal">
+    <Card variant="elevated" className="scroll-reveal">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <UserRound

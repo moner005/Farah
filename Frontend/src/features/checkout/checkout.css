@@ -63,18 +63,6 @@
     animation: checkout-enter 850ms var(--ease-luxury) both;
   }
 
-  @supports (animation-timeline: view()) {
-    .checkout-reveal {
-      animation: checkout-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-
-    .checkout-reveal:focus-within {
-      animation: none;
-    }
-  }
-
   @keyframes checkout-enter {
     from {
       transform: translateY(2.25rem);

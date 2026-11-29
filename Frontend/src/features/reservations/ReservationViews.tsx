@@ -83,7 +83,7 @@ function HallPhoto({
 function ReservationCard({ reservation }: { reservation: Reservation }) {
   const { hall, status, date, timeLabel, reference } = reservation;
   return (
-    <article className="reservation-reveal group border-gold/30 bg-surface hover:border-gold/75 hover:shadow-lift focus-within:shadow-lift overflow-hidden rounded-card border transition-[border-color,box-shadow] duration-(--motion-base)">
+    <article className="scroll-reveal group border-gold/30 bg-surface hover:border-gold/75 hover:shadow-lift focus-within:shadow-lift overflow-hidden rounded-card border transition-[border-color,box-shadow] duration-(--motion-base)">
       <HallPhoto hall={hall} className="aspect-[16/9]" />
       <div className="p-card">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -153,7 +153,7 @@ function StatePanel({
 }) {
   if (status === 'loading') {
     return (
-      <Card variant="outlined" className="reservation-reveal">
+      <Card variant="outlined" className="scroll-reveal">
         <LoadingSpinner
           className="text-emerald mb-4"
           label={details ? 'جارٍ تحميل تفاصيل الحجز' : 'جارٍ تحميل الحجوزات'}
@@ -178,7 +178,7 @@ function StatePanel({
         <ReceiptText aria-hidden="true" className="text-gold-dark size-6" />
       }
       action={!details && status === 'empty' ? <BrowseHallsLink /> : undefined}
-      className="reservation-reveal border-gold/35"
+      className="scroll-reveal border-gold/35"
     />
   );
 }
@@ -220,7 +220,7 @@ export function ReservationsView({
   );
 }
 
-const detailCardClasses = 'reservation-reveal border-gold/35 min-w-0';
+const detailCardClasses = 'scroll-reveal border-gold/35 min-w-0';
 
 export function ReservationDetailsView({
   state,

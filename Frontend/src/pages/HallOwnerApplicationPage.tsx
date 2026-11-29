@@ -73,10 +73,7 @@ export function HallOwnerApplicationPage() {
         قدّم قاعتك للأشخاص الذين يبحثون عن مكان لمناسباتهم في اللاذقية.
       </AccountBanner>
 
-      <section
-        aria-labelledby="owner-benefits-title"
-        className="account-reveal"
-      >
+      <section aria-labelledby="owner-benefits-title" className="scroll-reveal">
         <h2
           id="owner-benefits-title"
           className="text-emerald-dark mb-4 text-3xl font-bold sm:text-4xl"
@@ -105,7 +102,7 @@ export function HallOwnerApplicationPage() {
         <section
           id="owner-application-form"
           aria-labelledby="owner-application-title"
-          className="account-reveal scroll-mt-24"
+          className="scroll-reveal scroll-mt-24"
         >
           <Card variant="elevated">
             <h2

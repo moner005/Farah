@@ -4,6 +4,7 @@ import { cn } from '@/utils/cn';
 type LoadingSpinnerProps = HTMLAttributes<HTMLSpanElement> & {
   size?: 'sm' | 'md' | 'lg';
   label?: string;
+  decorative?: boolean;
 };
 
 const sizes = {
@@ -16,23 +17,27 @@ export function LoadingSpinner({
   size = 'md',
   label = 'جارٍ التحميل',
   className,
+  decorative = false,
   ...props
 }: LoadingSpinnerProps) {
   return (
     <span
-      role="status"
-      aria-label={label}
-      className={cn('inline-flex items-center', className)}
+      role={decorative ? undefined : 'status'}
+      aria-hidden={decorative || undefined}
+      className={cn(
+        'inline-flex items-center gap-2.5 text-sm font-medium',
+        className,
+      )}
       {...props}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'animate-spin-soft rounded-full border-current border-t-transparent',
+          'shrink-0 rounded-full border-current border-t-transparent motion-safe:animate-spin-soft',
           sizes[size],
         )}
       />
-      <span className="sr-only">{label}</span>
+      {!decorative && <span>{label}</span>}
     </span>
   );
 }

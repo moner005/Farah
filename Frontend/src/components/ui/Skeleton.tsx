@@ -8,7 +8,10 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={cn('bg-emerald/10 animate-pulse rounded-control', className)}
+      className={cn(
+        'bg-emerald/10 motion-safe:animate-pulse rounded-control',
+        className,
+      )}
       {...props}
     />
   );

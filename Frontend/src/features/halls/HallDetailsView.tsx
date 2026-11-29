@@ -147,7 +147,7 @@ export function HallDetailsView({
       )}
 
       {hall && (
-        <div className="hall-details-reveal">
+        <div className="scroll-reveal">
           <HallGallery photos={hall.photos} />
         </div>
       )}
@@ -156,7 +156,7 @@ export function HallDetailsView({
         <div className="min-w-0 space-y-6">
           {hall && (
             <>
-              <section className="hall-details-reveal border-border bg-surface rounded-card border p-card">
+              <section className="scroll-reveal border-border bg-surface rounded-card border p-card">
                 <h2 className="text-emerald-dark text-3xl font-bold">
                   عن القاعة
                 </h2>
@@ -164,7 +164,7 @@ export function HallDetailsView({
                   {hall.description}
                 </p>
               </section>
-              <section className="hall-details-reveal border-border bg-surface rounded-card border p-card">
+              <section className="scroll-reveal border-border bg-surface rounded-card border p-card">
                 <h2 className="text-emerald-dark text-3xl font-bold">
                   الخدمات الإضافية
                 </h2>
@@ -190,7 +190,7 @@ export function HallDetailsView({
               </section>
             </>
           )}
-          <div className="hall-details-reveal">
+          <div className="scroll-reveal">
             <AvailabilityCalendar
               month={month}
               today={today}

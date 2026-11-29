@@ -1,12 +1,22 @@
+import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
 import { PublicFooter } from './PublicFooter';
 import { PublicNavbar } from './PublicNavbar';
+import './publicLayout.css';
 
 export function PublicLayout() {
-  const { pathname, key } = useLocation();
+  const { pathname, hash } = useLocation();
   const home = pathname === '/';
+  const previousPath = useRef(pathname);
+  const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    if (!hash) main.current?.focus({ preventScroll: true });
+  }, [pathname, hash]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -16,17 +26,20 @@ export function PublicLayout() {
       >
         انتقل إلى المحتوى
       </a>
-      <PublicNavbar key={key} overHero={home} />
+      <PublicNavbar key={pathname} overHero={home} />
       <main
+        ref={main}
         id="main-content"
         tabIndex={-1}
-        className={cn('flex-1', !home && 'scroll-mt-20')}
+        className={cn('page-main flex-1', !home && 'page-canvas scroll-mt-20')}
       >
         {home ? (
           <Outlet />
         ) : (
-          <Container className="py-section">
-            <Outlet />
+          <Container className="py-page-block">
+            <div key={pathname} className="page-arrival min-w-0">
+              <Outlet />
+            </div>
           </Container>
         )}
       </main>

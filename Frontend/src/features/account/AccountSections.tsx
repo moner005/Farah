@@ -38,7 +38,7 @@ export function ApplicationStatus({
   application?: OwnerApplicationStatus;
 }) {
   return (
-    <Card variant="outlined" className="account-reveal border-gold/35">
+    <Card variant="outlined" className="scroll-reveal border-gold/35">
       <section aria-label="حالة طلب الانضمام">
         <div className="flex items-center gap-3">
           <ClipboardList

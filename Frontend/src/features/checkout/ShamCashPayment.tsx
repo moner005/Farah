@@ -47,7 +47,7 @@ export function ShamCashPayment({
     <section
       id="checkout-payment"
       aria-labelledby="checkout-payment-title"
-      className="checkout-reveal scroll-mt-24"
+      className="scroll-reveal scroll-mt-24"
     >
       <Card variant="elevated" padding="none" className="overflow-hidden">
         <header className="checkout-payment-banner bg-emerald-dark text-ivory flex items-center gap-4 px-card py-6 sm:py-8">

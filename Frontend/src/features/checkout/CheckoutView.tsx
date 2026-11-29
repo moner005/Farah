@@ -186,7 +186,7 @@ export function CheckoutView({
           <section
             id="checkout-event"
             aria-labelledby="checkout-event-title"
-            className="checkout-reveal scroll-mt-24"
+            className="scroll-reveal scroll-mt-24"
           >
             <Card variant="outlined">
               <div className="flex items-center gap-3">
@@ -341,7 +341,7 @@ export function CheckoutView({
           <section
             id="checkout-contact"
             aria-labelledby="checkout-contact-title"
-            className="checkout-reveal scroll-mt-24"
+            className="scroll-reveal scroll-mt-24"
           >
             <Card variant="outlined">
               <div className="flex items-center gap-3">

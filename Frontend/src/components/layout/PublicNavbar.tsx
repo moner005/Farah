@@ -1,23 +1,22 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { Container } from '@/components/ui/Container';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { dashboardForRole } from '@/app/dashboardRoutes';
 import { useAuth } from '@/features/auth/session';
 import { cn } from '@/utils/cn';
 
-const publicLinks = [
-  { to: '/', label: 'الرئيسية' },
-  { to: '/halls', label: 'القاعات' },
-  { to: '/apply', label: 'سجّل قاعتك' },
-];
+import { publicNavigation } from './publicNavigation';
 
 export function PublicNavbar({ overHero }: { overHero: boolean }) {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [scrolled, setScrolled] = useState(() => window.scrollY > 16);
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 16);
@@ -26,19 +25,39 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
     return () => window.removeEventListener('scroll', update);
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const dismissOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !headerRef.current?.contains(event.target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const dismissAtDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+
+    document.addEventListener('pointerdown', dismissOutside);
+    desktop.addEventListener('change', dismissAtDesktop);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      desktop.removeEventListener('change', dismissAtDesktop);
+    };
+  }, [menuOpen]);
+
   const authenticated = session.status === 'authenticated';
-  const links = [...publicLinks];
+  const links = [...publicNavigation];
   if (authenticated) {
     links.push(
       { to: '/reservations', label: 'حجوزاتي' },
       { to: '/profile', label: 'الملف الشخصي' },
     );
-    if (session.user.role === 'HALL_OWNER') {
-      links.push({ to: '/owner', label: 'لوحة صاحب القاعة' });
-    }
-    if (session.user.role === 'SITE_OWNER') {
-      links.push({ to: '/admin', label: 'لوحة إدارة الموقع' });
-    }
+    const dashboard = dashboardForRole(session.user.role);
+    if (dashboard) links.push({ to: dashboard.path, label: dashboard.label });
   } else if (session.status !== 'loading') {
     links.push(
       { to: '/register', label: 'إنشاء حساب' },
@@ -47,9 +66,21 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
   }
 
   const transparent = overHero && !scrolled && !menuOpen;
+  const authRoute =
+    location.pathname === '/login' || location.pathname === '/register';
 
   return (
     <header
+      ref={headerRef}
+      onBlur={(event) => {
+        if (
+          menuOpen &&
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
+          setMenuOpen(false);
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && menuOpen) {
           setMenuOpen(false);
@@ -68,9 +99,8 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
         size="wide"
         className="relative flex h-full items-center justify-between gap-6"
       >
-        <NavLink
+        <Link
           to="/"
-          end
           aria-label="فرح، الرئيسية"
           onClick={() => setMenuOpen(false)}
           className={cn(
@@ -87,14 +117,14 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
                 : undefined
             }
           />
-        </NavLink>
+        </Link>
         <button
           ref={toggleRef}
           type="button"
           aria-expanded={menuOpen}
           aria-controls="public-navigation"
           aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={() => setMenuOpen((open) => !open)}
           className={cn(
             'grid size-11 place-items-center rounded-control border border-current lg:hidden',
             transparent && 'focus-visible:outline-gold-light',
@@ -104,9 +134,10 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
         </button>
         <nav
           id="public-navigation"
+          data-open={menuOpen}
           aria-label="التنقل الرئيسي"
           className={cn(
-            'absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] flex-col gap-1 overflow-auto border-b border-gold/25 bg-ivory px-page py-4 shadow-card lg:static lg:flex lg:max-h-none lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-5 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
+            'public-nav-panel absolute inset-x-page top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-auto rounded-card border border-gold/35 bg-ivory p-2 shadow-dialog lg:static lg:flex lg:max-h-none lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-4 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
             menuOpen ? 'flex' : 'hidden',
           )}
         >
@@ -115,17 +146,22 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
               end={to === '/'}
               key={to}
               to={to}
+              state={
+                authRoute && (to === '/login' || to === '/register')
+                  ? location.state
+                  : undefined
+              }
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex min-h-11 items-center rounded-control px-3 text-sm font-bold decoration-1 underline-offset-8 transition-colors hover:underline lg:px-1',
+                  'public-nav-link relative inline-flex min-h-11 items-center rounded-control px-3 text-sm font-bold transition-colors lg:px-2',
                   transparent
                     ? 'hover:text-gold-light focus-visible:outline-gold-light'
                     : 'hover:text-gold-dark',
                   isActive &&
                     (transparent
-                      ? 'text-gold-light underline'
-                      : 'text-gold-dark underline'),
+                      ? 'text-gold-light'
+                      : 'bg-gold-light/30 text-emerald-dark lg:bg-gold-light/15'),
                   to === '/login' && 'border border-gold px-4 lg:px-4',
                 )
               }
