@@ -1,26 +1,33 @@
-import { useContext } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import type { Role } from '@/api/authContract';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { SessionContext, type Role } from '@/features/auth/session';
-import { ForbiddenPage, RouteErrorPage } from '@/pages/RoutePages';
+import { useAuth } from '@/features/auth/session';
+import { ForbiddenPage } from '@/pages/RoutePages';
 
 export function RequireAccess({ role }: { role?: Role }) {
-  const session = useContext(SessionContext);
+  const { session } = useAuth();
   const location = useLocation();
 
   switch (session.status) {
-    case 'unavailable':
-      return (
-        <ForbiddenPage description="الوصول إلى هذه الصفحة غير متاح حالياً." />
-      );
     case 'loading':
       return <LoadingSpinner size="lg" />;
     case 'error':
-      return <RouteErrorPage />;
     case 'anonymous':
-      return <Navigate to="/login" replace state={{ from: location }} />;
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: {
+              pathname: location.pathname,
+              search: location.search,
+              hash: location.hash,
+            },
+          }}
+        />
+      );
     case 'authenticated':
-      return role && !session.roles.includes(role) ? (
+      return role && session.user.role !== role ? (
         <ForbiddenPage />
       ) : (
         <Outlet />

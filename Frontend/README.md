@@ -30,9 +30,9 @@ Coordinate API shapes with the backend team before relying on endpoints. Keep fr
 
 Copy `.env.example` to `.env.local` to configure the API client. In development, Vite forwards the example `/api` base URL to NestJS on port 3000. In production, configure a same origin reverse proxy for `/api` or set a full API base URL with the corresponding backend CORS configuration. Configure the frontend host to serve `index.html` for client routes.
 
-`apiClient.getHealth(signal?)` is the only available API operation. It verifies the response shape and uses `ApiError.kind` to distinguish cancellation, network failures, validation errors, and access errors. No page calls it automatically.
+`apiClient` supports health, customer registration, login, and account verification against the documented NestJS endpoints. It verifies response shapes and uses `ApiError.kind` to distinguish cancellation, network failures, validation errors, and access errors.
 
-Protected routes deny access until a verified session can be supplied through `SessionContext`. The route roles describe frontend access requirements. Map backend roles to them only once the authentication and authorization contracts are available.
+The frontend verifies signed-in sessions and current roles through `GET /api/auth/me`. It keeps the bearer session for the current browser tab, clears it on expiration or sign out, and routes customers back to their intended booking step after sign in. Live authentication requires backend PostgreSQL configuration, the account migration, and a configured JWT signing secret.
 
 ## Acceptance flow
 

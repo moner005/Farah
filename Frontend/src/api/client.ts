@@ -1,3 +1,10 @@
+import {
+  decodeAccount,
+  decodeSession,
+  type Credentials,
+  type Registration,
+} from './authContract';
+
 export type ApiErrorKind =
   | 'configuration'
   | 'cancelled'
@@ -69,28 +76,43 @@ function endpointUrl(path: string): URL {
   }
 }
 
-async function get<T>(
+async function request<T>(
   path: string,
   decode: (body: unknown) => T | undefined,
-  signal?: AbortSignal,
+  {
+    signal,
+    body,
+    accessToken,
+  }: {
+    signal?: AbortSignal;
+    body?: Credentials | Registration;
+    accessToken?: string;
+  },
 ): Promise<T> {
   const url = endpointUrl(path);
   try {
+    const headers = new Headers({ Accept: 'application/json' });
+    if (body) headers.set('Content-Type', 'application/json');
+    if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
     const response = await fetch(url, {
+      method: body ? 'POST' : 'GET',
+      body: body ? JSON.stringify(body) : undefined,
       signal,
-      headers: { Accept: 'application/json' },
+      headers,
+      cache: 'no-store',
+      redirect: 'error',
     });
     const rawBody = await response.text();
-    let body: unknown;
+    let responseBody: unknown;
     try {
-      body = JSON.parse(rawBody);
+      responseBody = JSON.parse(rawBody);
     } catch {
       // HTTP status still determines the error for non-JSON error responses.
     }
 
-    if (!response.ok) throw responseError(response.status, body);
+    if (!response.ok) throw responseError(response.status, responseBody);
 
-    const result = decode(body);
+    const result = decode(responseBody);
     if (result === undefined)
       throw new ApiError('invalid-response', response.status);
     return result;
@@ -106,7 +128,7 @@ export type HealthResponse = { status: 'ok' };
 
 export const apiClient = {
   getHealth(signal?: AbortSignal): Promise<HealthResponse> {
-    return get<HealthResponse>(
+    return request<HealthResponse>(
       'health',
       (body) => {
         if (
@@ -118,7 +140,19 @@ export const apiClient = {
           return { status: body.status };
         }
       },
-      signal,
+      { signal },
     );
+  },
+  login(credentials: Credentials, signal?: AbortSignal) {
+    return request('auth/login', decodeSession, { body: credentials, signal });
+  },
+  register(registration: Registration, signal?: AbortSignal) {
+    return request('auth/register', decodeSession, {
+      body: registration,
+      signal,
+    });
+  },
+  getCurrentAccount(accessToken: string, signal?: AbortSignal) {
+    return request('auth/me', decodeAccount, { accessToken, signal });
   },
 };

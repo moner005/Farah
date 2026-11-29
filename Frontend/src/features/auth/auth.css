@@ -1,0 +1,69 @@
+.auth-aside {
+  background-image: radial-gradient(
+    ellipse at 100% 0%,
+    var(--color-emerald),
+    transparent 72%
+  );
+}
+
+.auth-aside::before,
+.auth-aside::after {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -18%;
+  inset-block-end: -34%;
+  width: 94%;
+  height: 105%;
+  border: 1px solid
+    color-mix(in oklab, var(--color-gold-light) 30%, transparent);
+  border-radius: 50% 50% 0 0;
+  content: '';
+  pointer-events: none;
+}
+
+.auth-aside::after {
+  inset-inline-end: -22%;
+  inset-block-end: -40%;
+  opacity: 0.6;
+}
+
+.auth-wordmark::after {
+  display: block;
+  width: 3.25rem;
+  height: 1px;
+  margin-block-start: 1rem;
+  background: var(--color-gold);
+  content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-aside > *,
+  .auth-form-panel {
+    animation: auth-enter 820ms var(--ease-luxury) both;
+  }
+
+  .auth-aside h1 {
+    animation-delay: 90ms;
+  }
+
+  .auth-aside p,
+  .auth-form-panel {
+    animation-delay: 150ms;
+  }
+
+  .auth-form-panel:focus-within {
+    animation: none;
+  }
+
+  @keyframes auth-enter {
+    from {
+      opacity: 0.35;
+      transform: translateY(2rem);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

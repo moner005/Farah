@@ -1,5 +1,7 @@
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { LoginPage, RegisterPage } from '@/features/auth/AuthPage';
+import { AuthProvider } from '@/features/auth/AuthProvider';
 import { HallDetailsPage } from '@/pages/HallDetailsPage';
 import { Home } from '@/pages/Home';
 import {
@@ -24,8 +26,8 @@ const router = createBrowserRouter([
             path: 'halls/:hallId',
             Component: HallDetailsPage,
           },
-          { path: 'login', element: <PlaceholderPage title="تسجيل الدخول" /> },
-          { path: 'register', element: <PlaceholderPage title="إنشاء حساب" /> },
+          { path: 'login', Component: LoginPage },
+          { path: 'register', Component: RegisterPage },
           {
             path: 'apply',
             element: <PlaceholderPage title="طلب الانضمام لأصحاب القاعات" />,
@@ -52,7 +54,7 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequireAccess role="hall-owner" />,
+            element: <RequireAccess role="HALL_OWNER" />,
             children: [
               {
                 path: 'owner/*',
@@ -61,7 +63,7 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequireAccess role="site-owner" />,
+            element: <RequireAccess role="SITE_OWNER" />,
             children: [
               {
                 path: 'admin/*',
@@ -78,5 +80,9 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  );
 }

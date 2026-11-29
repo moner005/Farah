@@ -1,13 +1,31 @@
-import { createContext } from 'react';
-
-// These are frontend access categories, not backend role values.
-export type Role = 'hall-owner' | 'site-owner';
+import { createContext, useContext } from 'react';
+import type { Account, Credentials, Registration } from '@/api/authContract';
 
 export type Session =
-  | { status: 'unavailable' }
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'anonymous' }
-  | { status: 'authenticated'; roles: readonly Role[] };
+  | {
+      status: 'authenticated';
+      user: Account;
+      accessToken: string;
+      expiresAt: number;
+    };
 
-export const SessionContext = createContext<Session>({ status: 'unavailable' });
+export type AuthContext = {
+  session: Session;
+  login: (credentials: Credentials, signal: AbortSignal) => Promise<Account>;
+  register: (
+    registration: Registration,
+    signal: AbortSignal,
+  ) => Promise<Account>;
+  logout: () => void;
+};
+
+export const SessionContext = createContext<AuthContext | null>(null);
+
+export function useAuth() {
+  const auth = useContext(SessionContext);
+  if (!auth) throw new Error('AuthProvider is missing');
+  return auth;
+}

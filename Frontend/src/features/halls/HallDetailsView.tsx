@@ -1,5 +1,5 @@
 import { ArrowLeft, CalendarDays, MapPin, Users } from 'lucide-react';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
   Button,
@@ -8,7 +8,7 @@ import {
   LoadingSpinner,
   Skeleton,
 } from '@/components/ui';
-import { SessionContext } from '@/features/auth/session';
+import { useAuth } from '@/features/auth/session';
 import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { HallGallery } from './HallGallery';
 import {
@@ -48,7 +48,7 @@ export function HallDetailsView({
   const [month, setMonth] = useState(() =>
     initialMonth(today, search.get('date')),
   );
-  const session = useContext(SessionContext);
+  const { session } = useAuth();
   const hall = details.status === 'ready' ? details.data : null;
   const calendar = hall ? (availability?.[month] ?? unavailable) : unavailable;
   const requestedDate = search.get('date');

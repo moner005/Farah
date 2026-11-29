@@ -1,8 +1,8 @@
 import { Menu, X } from 'lucide-react';
-import { useContext, useEffect, useRef, useState } from 'react';
-import { NavLink } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useNavigate } from 'react-router';
 import { Container } from '@/components/ui/Container';
-import { SessionContext } from '@/features/auth/session';
+import { useAuth } from '@/features/auth/session';
 import { cn } from '@/utils/cn';
 
 const publicLinks = [
@@ -12,7 +12,8 @@ const publicLinks = [
 ];
 
 export function PublicNavbar({ overHero }: { overHero: boolean }) {
-  const session = useContext(SessionContext);
+  const { session, logout } = useAuth();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(() => window.scrollY > 16);
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -31,10 +32,10 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
       { to: '/reservations', label: 'حجوزاتي' },
       { to: '/profile', label: 'الملف الشخصي' },
     );
-    if (session.roles.includes('hall-owner')) {
+    if (session.user.role === 'HALL_OWNER') {
       links.push({ to: '/owner', label: 'لوحة صاحب القاعة' });
     }
-    if (session.roles.includes('site-owner')) {
+    if (session.user.role === 'SITE_OWNER') {
       links.push({ to: '/admin', label: 'لوحة إدارة الموقع' });
     }
   } else if (session.status !== 'loading') {
@@ -125,6 +126,24 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
               {label}
             </NavLink>
           ))}
+          {authenticated && (
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                setMenuOpen(false);
+                void navigate('/', { replace: true });
+              }}
+              className={cn(
+                'inline-flex min-h-11 items-center rounded-control border border-gold px-4 text-sm font-bold underline-offset-8 hover:underline',
+                transparent
+                  ? 'focus-visible:outline-gold-light'
+                  : 'hover:text-gold-dark',
+              )}
+            >
+              تسجيل الخروج
+            </button>
+          )}
         </nav>
       </Container>
     </header>
