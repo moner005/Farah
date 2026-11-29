@@ -17,3 +17,7 @@ These rules apply to every future task in `Frontend/`.
 13. Never display `demo`, `showcase`, `تجريبي`, or `عرض توضيحي` in customer-facing product text.
 14. Follow the agreed backend contract for Sham Cash payment simulation.
 15. Run validation after every implementation phase.
+
+## Visual identity
+
+Use the Emerald & Antique Gold Luxury palette: dark emerald `#10372D`, primary emerald `#174B3B`, antique gold `#B08D35`, dark gold `#8C6B23`, gold hover `#9A7728`, light gold `#E0C580`, ivory `#F7F5EF`, white `#FFFFFF`, and text `#242C28`. Use Noto Naskh Arabic for headings and Tajawal for body and interface text. Keep shared tokens in `src/styles/global.css` and reuse the components in `src/components/ui/`.
