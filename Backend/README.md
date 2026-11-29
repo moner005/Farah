@@ -23,7 +23,7 @@ npm run build
 npm run test:e2e
 ```
 
-Copy `.env.example` to `.env`, set `DATABASE_URL`, and set `JWT_SECRET` to a freshly generated random value of at least 32 bytes before using authentication. PowerShell can generate one with `$env:JWT_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`. Client construction and the database connection are lazy, so the health endpoint remains available without PostgreSQL or `JWT_SECRET`. Nest shutdown hooks disconnect the shared client if it was created. Run `npm run migrate:dev` to apply the checked-in account migration during local development, or `npm run migrate:deploy` to apply migrations in a deployed environment.
+Copy `.env.example` to `.env`, set `DATABASE_URL`, and set `JWT_SECRET` to a freshly generated random value of at least 32 bytes before using authentication. PowerShell can generate one with `$env:JWT_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`. Client construction and the database connection are lazy, so the health endpoint remains available without PostgreSQL or `JWT_SECRET`. Nest shutdown hooks disconnect the shared client if it was created. Run `npm run migrate:dev` to apply checked-in migrations during local development, or `npm run migrate:deploy` to apply migrations in a deployed environment.
 
 ## Authentication and profile
 
@@ -85,3 +85,27 @@ Use [openapi.yaml](openapi.yaml) for requests, responses, and bearer authenticat
 3. Sign in as a separate customer, quote the date with dinner, and complete simulated checkout. Check the customer's reservation list, the venue's booked date, and the owner's monthly report.
 
 Use disposable PostgreSQL data for this walkthrough. Configure `SHAM_CASH_SIMULATION=true` when running checkout scenarios.
+
+## Local PostgreSQL and fixture accounts
+
+1. Copy `.env.example` to `.env` in `Backend`. Replace `FARAH_DB_PASSWORD` with a random hexadecimal password and use the same value in `DATABASE_URL`. Keep `FARAH_DB_PORT=5433` unless changing Compose's host port. Generate a password in PowerShell with:
+
+   ```powershell
+   [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+   ```
+
+2. From `Backend`, start PostgreSQL 18 with `docker compose up -d`. It listens only on `127.0.0.1`; its healthcheck uses `pg_isready`. Compose stores data in the named `farah-postgres` volume. `docker compose down` retains the volume; `docker compose down -v` deletes it.
+3. From `Backend`, run `npm ci`, then `npm run migrate:deploy`.
+4. Set `SITE_OWNER_EMAIL`, `SITE_OWNER_PASSWORD`, `SITE_OWNER_NAME`, and `SITE_OWNER_PHONE`, then run `npm run bootstrap:site-owner`.
+5. Set `FARAH_FIXTURE_PASSWORD` to a unique 12–128 character password and run `npm run seed:local`. This creates two hall-owner accounts, three published Latakia halls, one customer account, and one pending hall-owner applicant. All fixture accounts share this password when first created. Their email addresses are:
+
+   - `hall-owner-one@farah.local`
+   - `hall-owner-two@farah.local`
+   - `customer@farah.local`
+   - `hall-applicant@farah.local`
+
+6. Run `npm run start:dev`. Simulated checkout remains off unless `SHAM_CASH_SIMULATION=true` is set in `.env`.
+
+The local seed refuses `NODE_ENV=production`, and accepts only PostgreSQL on a loopback host, database `farah`, and the configured `FARAH_DB_PORT` (5433 by default). It uses a transaction advisory lock to serialize simultaneous seed runs. It is create-only: existing account fields, hall edits, closed availability dates, and application decisions are preserved. Rows occupying fixture IDs or emails without the expected identity cause an error. No default fixture password is stored in the repository or printed by the command.
+
+An existing PostgreSQL server on the same machine can replace Compose. Set `DATABASE_URL` to that local `farah` database and keep `FARAH_DB_PORT` equal to its listener port before running `seed:local`; migrations and app commands use `DATABASE_URL`.

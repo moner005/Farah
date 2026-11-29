@@ -34,3 +34,11 @@ The compiled server also passed a local HTTP flow on a separate freshly migrated
 The React `frontend/setup` revision `ea6f780` built successfully. Its real API client passed health, registration, sign-in, and session verification through Vite's proxy against the compiled NestJS server and PostgreSQL. An existing session also saw the hall-owner role after site-owner approval. The public halls endpoint responded through the same proxy.
 
 Implementation and verification are local on `backend/mvp`. The frontend team is connecting hall and checkout screens. Full browser checkout and deployment are pending.
+
+## Persistent local backend
+
+- `compose.yaml` provides PostgreSQL 18 on `127.0.0.1:5433` with a named data volume and a TCP health check. Each checkout uses its own ignored `.env` for database, JWT, and fixture credentials.
+- `npm run seed:local` creates three Latakia halls, two hall owners, a customer, and a pending hall-owner application. The operator command limits the database target to the documented local configuration. Repeat runs preserve saved edits, blocked dates, and application decisions.
+- Applied four migrations and bootstrapped a site owner. All 21 HTTP end-to-end tests passed in the separate `farah_e2e` database. The backend build and documented seed command passed.
+- Verified the production and connection-override guards, simultaneous seed retries, preserved an edited event time and blocked date, and confirmed a sample reservation through the API. Recreated the database container with its named volume and verified the same booking, three halls, and current migrations.
+- The backend branch is ready for the frontend merge after Laith finishes. Full browser sign-off and deployment remain separate milestones.

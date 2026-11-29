@@ -17,6 +17,8 @@
     "pretest:e2e": "npm run prisma:generate",
     "prebootstrap:site-owner": "npm run prisma:generate",
     "bootstrap:site-owner": "ts-node -r tsconfig-paths/register src/scripts/bootstrap-site-owner.ts",
+    "preseed:local": "npm run prisma:generate",
+    "seed:local": "ts-node -r tsconfig-paths/register src/scripts/seed-local.ts",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
     "migrate:status": "prisma migrate status"

@@ -1,0 +1,23 @@
+name: farah
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: farah
+      POSTGRES_USER: farah
+      POSTGRES_PASSWORD: ${FARAH_DB_PASSWORD:?Set FARAH_DB_PASSWORD in Backend/.env}
+    ports:
+      - "127.0.0.1:${FARAH_DB_PORT:-5433}:5432"
+    volumes:
+      - farah-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U farah -d farah"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  farah-postgres:
