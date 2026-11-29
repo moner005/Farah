@@ -91,13 +91,508 @@ paths:
           $ref: '#/components/responses/InvalidRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /hall-owner/applications:
+    post:
+      operationId: submitHallOwnerApplication
+      summary: Submit an application as a customer
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [hallName, location, contactPhone]
+              properties:
+                hallName: { type: string, minLength: 1, maxLength: 100 }
+                location: { type: string, minLength: 1, maxLength: 200 }
+                contactPhone: { $ref: '#/components/schemas/Phone' }
+      responses:
+        '201':
+          $ref: '#/components/responses/Application'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: This account already has an application
+  /hall-owner/applications/me:
+    get:
+      operationId: getMyHallOwnerApplication
+      summary: Read the signed-in account's application
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current application, with a null value when the account has not applied
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [application]
+                properties:
+                  application:
+                    anyOf:
+                      - $ref: '#/components/schemas/HallOwnerApplication'
+                      - { type: object, nullable: true, enum: [null] }
+  /site/applications:
+    get:
+      operationId: listHallOwnerApplications
+      summary: List applications for the site owner
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [PENDING, APPROVED, REJECTED] } }
+      responses:
+        '200':
+          description: Applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HallOwnerApplication'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /site/applications/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: reviewHallOwnerApplication
+      summary: Approve or reject a pending application
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [APPROVED, REJECTED] }
+                reason: { type: string, description: Required on rejection }
+      responses:
+        '200':
+          $ref: '#/components/responses/Application'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The saved decision differs or the applicant is ineligible
+  /site/accounts:
+    get:
+      operationId: listAccounts
+      summary: List accounts for the site owner
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: role, schema: { type: string, enum: [CUSTOMER, HALL_OWNER, SITE_OWNER] } }
+        - { in: query, name: status, schema: { type: string, enum: [ACTIVE, SUSPENDED] } }
+      responses:
+        '200':
+          description: Accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /site/accounts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: updateAccount
+      summary: Edit an account or change its access status
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                name: { $ref: '#/components/schemas/Name' }
+                phone: { $ref: '#/components/schemas/Phone' }
+                status: { type: string, enum: [ACTIVE, SUSPENDED] }
+      responses:
+        '200':
+          $ref: '#/components/responses/Account'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /halls:
+    get:
+      operationId: listPublishedHalls
+      summary: Search the public directory
+      parameters:
+        - { in: query, name: q, schema: { type: string, maxLength: 200 } }
+      responses:
+        '200':
+          $ref: '#/components/responses/HallList'
+  /halls/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getPublishedHall
+      summary: Read a published hall, event times, and active services
+      responses:
+        '200':
+          $ref: '#/components/responses/Hall'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /halls/{id}/availability:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Month'
+    get:
+      operationId: getPublicAvailability
+      summary: Read the statuses of a hall's calendar dates
+      responses:
+        '200':
+          $ref: '#/components/responses/Availability'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /owner/halls:
+    get:
+      operationId: listManagedHalls
+      summary: List own halls as a hall owner or all halls as site owner
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          $ref: '#/components/responses/HallList'
+    post:
+      operationId: createHall
+      summary: Register a draft hall as its owner
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/HallInput'
+                - required: [name, description, location, capacity, basePrice, contactPhone]
+                  properties:
+                    status: { type: string, enum: [DRAFT] }
+      responses:
+        '201':
+          $ref: '#/components/responses/Hall'
+  /owner/halls/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getManagedHall
+      summary: Read a managed hall and its active and inactive services
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          $ref: '#/components/responses/Hall'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateManagedHall
+      summary: Edit hall details, replace event times, publish or return to draft
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HallInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Hall'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /owner/halls/{id}/availability:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Month'
+    get:
+      operationId: getManagedAvailability
+      summary: Read the managed hall calendar including drafts
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          $ref: '#/components/responses/Availability'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /owner/halls/{id}/availability/{date}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - { in: path, name: date, required: true, schema: { type: string, format: date } }
+    put:
+      operationId: setHallDateAvailability
+      summary: Open or block an entire unbooked day
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [available]
+              properties:
+                available: { type: boolean }
+      responses:
+        '200':
+          description: Saved date availability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, status]
+                properties:
+                  date: { type: string, format: date }
+                  status: { type: string, enum: [AVAILABLE, BLOCKED] }
+        '409':
+          description: The date is already booked
+  /owner/halls/{id}/services:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: createHallService
+      summary: Add a service with a price in whole SYP
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/HallServiceInput'
+                - required: [name, type, price]
+      responses:
+        '201':
+          $ref: '#/components/responses/HallService'
+  /owner/halls/{id}/services/{serviceId}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - { in: path, name: serviceId, required: true, schema: { type: string, format: uuid } }
+    patch:
+      operationId: updateHallService
+      summary: Edit, reprice, activate, or deactivate a service
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HallServiceInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/HallService'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /reservations/quote:
+    post:
+      operationId: quoteReservation
+      summary: Price an available day and selected services for a customer
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReservationSelection' }
+      responses:
+        '200':
+          description: Current itemized quote and version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReservationQuote' }
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The date, event time, or selected services are unavailable
+  /reservations/checkout:
+    post:
+      operationId: checkoutReservation
+      summary: Complete simulated Sham Cash checkout
+      description: Processing is the time while the request is pending. Only a successful payment creates a confirmed reservation and saves the idempotency key. Failed and cancelled payments leave no records. Reuse the same key and identical payload when retrying after an ambiguous response.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ReservationSelection'
+                - type: object
+                  required: [quoteVersion, outcome]
+                  properties:
+                    quoteVersion: { type: string, minLength: 1, maxLength: 64 }
+                    outcome: { type: string, enum: [SUCCEEDED, FAILED, CANCELLED] }
+                    customerName: { $ref: '#/components/schemas/Name' }
+                    customerPhone: { $ref: '#/components/schemas/Phone' }
+      responses:
+        '200':
+          description: Final simulated payment result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [paymentStatus, reservation]
+                properties:
+                  paymentStatus: { type: string, enum: [SUCCEEDED, FAILED, CANCELLED] }
+                  reservation:
+                    anyOf:
+                      - $ref: '#/components/schemas/Reservation'
+                      - { type: object, nullable: true, enum: [null] }
+        '409':
+          description: Date unavailable, quote outdated, or idempotency key used with different input
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          description: Simulated checkout is disabled for new attempts
+  /reservations:
+    get:
+      operationId: listCustomerReservations
+      summary: List a customer's own confirmed reservations
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservationList'
+  /reservations/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getCustomerReservation
+      summary: Read one of the customer's own reservations
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Confirmed reservation and deposit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reservation' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /owner/halls/{id}/reservations:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: listManagedHallReservations
+      summary: List reservations for an owned hall, with site-owner oversight
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: month, schema: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservationList'
+  /owner/halls/{id}/reports:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Month'
+    get:
+      operationId: getManagedHallMonthlyReport
+      summary: Report booking counts, actual deposits in the month, and balances on the month's events
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Monthly report using Latakia calendar boundaries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hallId, month, bookingCount, depositsCollected, outstandingBalance]
+                properties:
+                  hallId: { type: string, format: uuid }
+                  month: { type: string }
+                  bookingCount: { type: integer }
+                  depositsCollected: { type: integer, description: Whole SYP by deposit timestamp }
+                  outstandingBalance: { type: integer, description: Whole SYP by event date }
+  /site/reservations:
+    get:
+      operationId: listSiteReservations
+      summary: List and filter reservations as the site owner
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: hallId, schema: { type: string, format: uuid } }
+        - { in: query, name: ownerId, schema: { type: string, format: uuid } }
+        - { in: query, name: month, schema: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservationList'
 components:
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: { type: string, format: uuid }
+    Month:
+      in: query
+      name: month
+      required: true
+      schema: { type: string, pattern: '^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$' }
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
   responses:
+    ReservationList:
+      description: Confirmed reservations
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/Reservation' }
+    Hall:
+      description: Hall and catalog
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Hall' }
+    HallList:
+      description: Halls
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/Hall' }
+    HallService:
+      description: Hall service
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/HallService' }
+    Availability:
+      description: Whole-day availability for the requested month. Unopened dates and past dates without a booking are blocked.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              type: object
+              required: [date, status]
+              properties:
+                date: { type: string, format: date }
+                status: { type: string, enum: [AVAILABLE, BLOCKED, BOOKED] }
+    Forbidden:
+      description: This account cannot perform the requested action
+    NotFound:
+      description: The resource is absent or outside the account's scope
+    Application:
+      description: Hall-owner application
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HallOwnerApplication'
     Session:
       description: One-hour bearer token and public account details
       content:
@@ -115,6 +610,127 @@ components:
     Unauthorized:
       description: Invalid credentials, an inactive account, or a missing or invalid bearer token
   schemas:
+    ReservationSelection:
+      type: object
+      required: [hallId, eventDate, eventTime, serviceIds]
+      properties:
+        hallId: { type: string, format: uuid }
+        eventDate: { type: string, format: date }
+        eventTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        serviceIds:
+          type: array
+          uniqueItems: true
+          maxItems: 15
+          items: { type: string, format: uuid }
+    ReservationQuote:
+      type: object
+      properties:
+        hallId: { type: string, format: uuid }
+        hallName: { type: string }
+        eventDate: { type: string, format: date }
+        eventTime: { type: string }
+        basePrice: { type: integer }
+        services:
+          type: array
+          items: { $ref: '#/components/schemas/ReservationService' }
+        totalPrice: { type: integer }
+        depositAmount: { type: integer, description: Twenty percent of total, rounded up to one SYP }
+        remainingBalance: { type: integer }
+        quoteVersion: { type: string }
+    ReservationService:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [PHOTOGRAPHY, DECOR, LUNCH, DINNER, OTHER] }
+        price: { type: integer }
+    Reservation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string }
+        hallId: { type: string, format: uuid }
+        hallName: { type: string }
+        customerName: { type: string }
+        customerPhone: { type: string }
+        eventDate: { type: string, format: date }
+        eventTime: { type: string }
+        status: { type: string, enum: [CONFIRMED] }
+        basePrice: { type: integer }
+        services:
+          type: array
+          items: { $ref: '#/components/schemas/ReservationService' }
+        totalPrice: { type: integer }
+        depositAmount: { type: integer }
+        remainingBalance: { type: integer }
+        paymentMethod: { type: string, enum: [SHAM_CASH] }
+        paidAt: { type: string, format: date-time }
+    EventTime:
+      type: object
+      additionalProperties: false
+      required: [time, mealPeriod]
+      properties:
+        time: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        mealPeriod: { type: string, enum: [NONE, LUNCH, DINNER] }
+    HallInput:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, minLength: 1, maxLength: 5000 }
+        location: { type: string, minLength: 1, maxLength: 200 }
+        capacity: { type: integer, minimum: 1, maximum: 2147483647 }
+        basePrice: { type: integer, minimum: 1, maximum: 100000000, description: Whole SYP }
+        contactPhone: { $ref: '#/components/schemas/Phone' }
+        photoUrls:
+          type: array
+          maxItems: 20
+          items: { type: string, format: uri, pattern: '^https?://' }
+        eventTimes:
+          type: array
+          maxItems: 1440
+          items: { $ref: '#/components/schemas/EventTime' }
+        status: { type: string, enum: [DRAFT, PUBLISHED] }
+    Hall:
+      allOf:
+        - $ref: '#/components/schemas/HallInput'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            ownerId: { type: string, format: uuid, description: Included in managed hall responses }
+            services:
+              type: array
+              items: { $ref: '#/components/schemas/HallService' }
+    HallServiceInput:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        type: { type: string, enum: [PHOTOGRAPHY, DECOR, LUNCH, DINNER, OTHER] }
+        price: { type: integer, minimum: 0, maximum: 100000000, description: Whole SYP }
+        active: { type: boolean }
+    HallService:
+      allOf:
+        - $ref: '#/components/schemas/HallServiceInput'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            hallId: { type: string, format: uuid }
+    HallOwnerApplication:
+      type: object
+      required: [id, accountId, hallName, location, contactPhone, status, reason, createdAt, reviewedAt]
+      properties:
+        id: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        hallName: { type: string }
+        location: { type: string }
+        contactPhone: { type: string }
+        status: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+        reason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        reviewedAt: { type: string, format: date-time, nullable: true }
     Name:
       type: string
       minLength: 1
