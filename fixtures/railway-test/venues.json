@@ -1,0 +1,647 @@
+{
+  "venues": [
+    {
+      "name": "الجغنون",
+      "capacity": 300,
+      "reservationPriceMinor": 70000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%AC%D8%BA%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-01.jpg",
+      "sourceRow": 6,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 300 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 6800000,
+        "eventTimes": [
+          {
+            "time": "12:30",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:00",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 800000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1200000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 400000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 520000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 360000
+          }
+        ],
+        "openDates": [
+          "2026-12-08",
+          "2026-12-15",
+          "2026-12-22",
+          "2026-12-29",
+          "2027-01-05",
+          "2027-01-12",
+          "2027-01-19",
+          "2027-01-26"
+        ]
+      }
+    },
+    {
+      "name": "بيرويا الشرق",
+      "capacity": 300,
+      "reservationPriceMinor": 80000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A8%D9%8A%D8%B1%D9%88%D9%8A%D8%A7%20%D8%A7%D9%84%D8%B4%D8%B1%D9%82%20GQV7%2BWMP%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-02.jpg",
+      "sourceRow": 7,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 300 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 7800000,
+        "eventTimes": [
+          {
+            "time": "13:00",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:30",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 845000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1255000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 420000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 545000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 378000
+          }
+        ],
+        "openDates": [
+          "2026-12-09",
+          "2026-12-16",
+          "2026-12-23",
+          "2026-12-30",
+          "2027-01-06",
+          "2027-01-13",
+          "2027-01-20",
+          "2027-01-27"
+        ]
+      }
+    },
+    {
+      "name": "روتانا افاميا",
+      "capacity": 450,
+      "reservationPriceMinor": 80000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B1%D9%88%D8%AA%D8%A7%D9%86%D8%A7%20%D8%A7%D9%81%D8%A7%D9%85%D9%8A%D8%A7%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-03.jpg",
+      "sourceRow": 8,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 450 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 8300000,
+        "eventTimes": [
+          {
+            "time": "13:00",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:00",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 890000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1310000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 440000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 570000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 396000
+          }
+        ],
+        "openDates": [
+          "2026-12-10",
+          "2026-12-17",
+          "2026-12-24",
+          "2026-12-31",
+          "2027-01-07",
+          "2027-01-14",
+          "2027-01-21",
+          "2027-01-28"
+        ]
+      }
+    },
+    {
+      "name": "غولدن بيتش",
+      "capacity": 500,
+      "reservationPriceMinor": 90000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D8%BA%D9%88%D9%84%D8%AF%D9%86%20%D8%A8%D9%8A%D8%AA%D8%B4%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-04.jpg",
+      "sourceRow": 9,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 500 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 9400000,
+        "eventTimes": [
+          {
+            "time": "12:30",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:30",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 935000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1365000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 460000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 595000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 414000
+          }
+        ],
+        "openDates": [
+          "2026-12-11",
+          "2026-12-18",
+          "2026-12-25",
+          "2027-01-01",
+          "2027-01-08",
+          "2027-01-15",
+          "2027-01-22",
+          "2027-01-29"
+        ]
+      }
+    },
+    {
+      "name": "فندق السمان",
+      "capacity": 150,
+      "reservationPriceMinor": 38000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D9%81%D9%86%D8%AF%D9%82%20%D8%A7%D9%84%D8%B3%D9%85%D8%A7%D9%86%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-05.jpg",
+      "sourceRow": 10,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 150 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 3800000,
+        "eventTimes": [
+          {
+            "time": "13:00",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:00",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 980000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1420000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 480000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 620000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 432000
+          }
+        ],
+        "openDates": [
+          "2026-12-12",
+          "2026-12-19",
+          "2026-12-26",
+          "2027-01-02",
+          "2027-01-09",
+          "2027-01-16",
+          "2027-01-23",
+          "2027-01-30"
+        ]
+      }
+    },
+    {
+      "name": "لازاروس",
+      "capacity": 100,
+      "reservationPriceMinor": 50000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=Lazarous%20Rest%20%26%20Cafe%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-06.jpg",
+      "sourceRow": 11,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 100 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 5100000,
+        "eventTimes": [
+          {
+            "time": "13:00",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:30",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 1025000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1475000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 500000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 645000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 450000
+          }
+        ],
+        "openDates": [
+          "2026-12-08",
+          "2026-12-15",
+          "2026-12-22",
+          "2026-12-29",
+          "2027-01-05",
+          "2027-01-12",
+          "2027-01-19",
+          "2027-01-26"
+        ]
+      }
+    },
+    {
+      "name": "لاميرا",
+      "capacity": 200,
+      "reservationPriceMinor": 58000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D9%81%D9%86%D8%AF%D9%82%20%D9%84%D8%A7%D9%85%D9%8A%D8%B1%D8%A7%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-07.jpg",
+      "sourceRow": 12,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 200 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 6100000,
+        "eventTimes": [
+          {
+            "time": "12:30",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:00",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 1070000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1530000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 520000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 670000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 468000
+          }
+        ],
+        "openDates": [
+          "2026-12-09",
+          "2026-12-16",
+          "2026-12-23",
+          "2026-12-30",
+          "2027-01-06",
+          "2027-01-13",
+          "2027-01-20",
+          "2027-01-27"
+        ]
+      }
+    },
+    {
+      "name": "مطعم البلازا",
+      "capacity": 200,
+      "reservationPriceMinor": 45000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B7%D8%B9%D9%85%20%D8%A7%D9%84%D8%A8%D9%84%D8%A7%D8%B2%D8%A7%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-08.jpg",
+      "sourceRow": 13,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 200 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 4600000,
+        "eventTimes": [
+          {
+            "time": "13:00",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:30",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 1115000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1585000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 540000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 695000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 486000
+          }
+        ],
+        "openDates": [
+          "2026-12-10",
+          "2026-12-17",
+          "2026-12-24",
+          "2026-12-31",
+          "2027-01-07",
+          "2027-01-14",
+          "2027-01-21",
+          "2027-01-28"
+        ]
+      }
+    },
+    {
+      "name": "مطعم البيوتي",
+      "capacity": 150,
+      "reservationPriceMinor": 40000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B7%D8%B9%D9%85%20%D8%A7%D9%84%D8%A8%D9%8A%D9%88%D8%AA%D9%8A%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-09.jpg",
+      "sourceRow": 14,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 150 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 4100000,
+        "eventTimes": [
+          {
+            "time": "13:00",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:00",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 1160000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1640000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 560000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 720000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 504000
+          }
+        ],
+        "openDates": [
+          "2026-12-11",
+          "2026-12-18",
+          "2026-12-25",
+          "2027-01-01",
+          "2027-01-08",
+          "2027-01-15",
+          "2027-01-22",
+          "2027-01-29"
+        ]
+      }
+    },
+    {
+      "name": "مطعم دافنشي",
+      "capacity": 200,
+      "reservationPriceMinor": 50000,
+      "currency": "USD",
+      "mapsSearchUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B7%D8%B9%D9%85%20%D8%AF%D8%A7%D9%81%D9%86%D8%B4%D9%8A%20%D8%A7%D9%84%D9%84%D8%A7%D8%B0%D9%82%D9%8A%D8%A9%20%D8%B3%D9%88%D8%B1%D9%8A%D8%A7",
+      "photoPath": "photos/venue-10.jpg",
+      "sourceRow": 15,
+      "booking": {
+        "approved": false,
+        "ownerKey": null,
+        "description": "قاعة مناسبات في اللاذقية بسعة 200 ضيف.",
+        "location": "اللاذقية",
+        "contactPhone": null,
+        "basePriceSyp": 5250000,
+        "eventTimes": [
+          {
+            "time": "12:30",
+            "mealPeriod": "LUNCH"
+          },
+          {
+            "time": "19:30",
+            "mealPeriod": "DINNER"
+          }
+        ],
+        "services": [
+          {
+            "name": "ضيافة الغداء",
+            "type": "LUNCH",
+            "price": 1205000
+          },
+          {
+            "name": "ضيافة العشاء",
+            "type": "DINNER",
+            "price": 1695000
+          },
+          {
+            "name": "التصوير الفوتوغرافي",
+            "type": "PHOTOGRAPHY",
+            "price": 580000
+          },
+          {
+            "name": "تنسيق القاعة",
+            "type": "DECOR",
+            "price": 745000
+          },
+          {
+            "name": "منسّق موسيقى ونظام صوت",
+            "type": "OTHER",
+            "price": 522000
+          }
+        ],
+        "openDates": [
+          "2026-12-12",
+          "2026-12-19",
+          "2026-12-26",
+          "2027-01-02",
+          "2027-01-09",
+          "2027-01-16",
+          "2027-01-23",
+          "2027-01-30"
+        ]
+      }
+    }
+  ],
+  "kind": "synthetic-local-preview",
+  "calendarTimeZone": "Asia/Damascus",
+  "generatedOn": "2026-11-30"
+}
