@@ -14,18 +14,11 @@ import {
   isPhotoUrl,
   mealLabels,
   readHallFields,
-  type EventTime,
+  type HallDraft,
   type HallFields,
-  type HallStatus,
   type ManagedHall,
   type MealPeriod,
 } from './ownerHallData';
-
-export type HallDraft = HallFields & {
-  status: HallStatus;
-  eventTimes: EventTime[];
-  photoUrls: string[];
-};
 
 const statuses = { DRAFT: 'مسودة', PUBLISHED: 'منشورة' };
 
@@ -230,7 +223,7 @@ export function OwnerHallEditor({
   }
 
   return (
-    <Card variant="elevated">
+    <Card variant="elevated" className="dashboard-filters">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-midnight text-3xl font-bold">
           بيانات القاعة ونشرها

@@ -1,141 +1,90 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
-  Button,
-  Card,
-  ErrorState,
-  Input,
-  LoadingSpinner,
-} from '@/components/ui';
-import { useHallResource } from '@/features/halls/useHallResource';
+  Building2,
+  CalendarDays,
+  ClipboardList,
+  UsersRound,
+} from 'lucide-react';
+import { ApiError } from '@/api/transport';
+import { ErrorState, LoadingSpinner } from '@/components/ui';
 import { ForbiddenPage } from '@/pages/RoutePages';
+import { DashboardLayout } from './DashboardLayout';
+import { SiteAccounts } from './SiteAccounts';
+import { SiteApplications } from './SiteApplications';
+import { SiteHalls } from './SiteHalls';
+import { SiteReservations } from './SiteReservations';
+import type { SiteSave } from './siteResources';
 import {
   isDashboardForbidden,
   useDashboardRequests,
 } from './useDashboardRequests';
 
-type Application = {
-  id: string;
-  hallName: string;
-  location: string;
-  contactPhone: string;
-  status: string;
-  reason: string | null;
-};
-function decodeApplications(value: unknown): Application[] | undefined {
-  if (
-    !Array.isArray(value) ||
-    !value.every(
-      (v) =>
-        v &&
-        ['id', 'hallName', 'location', 'contactPhone', 'status'].every(
-          (k) => typeof v[k] === 'string',
-        ) &&
-        (typeof v.reason === 'string' || v.reason === null),
-    )
-  )
-    return;
-  return value as Application[];
-}
-export function SiteDashboard() {
-  const { accountId, request, mutate, revision, busy, mutationError } =
-    useDashboardRequests();
-  const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [missingReason, setMissingReason] = useState<string | null>(null);
-  const load = useCallback(
-    (signal: AbortSignal) =>
-      request('site/applications', decodeApplications, { signal }),
-    [request],
-  );
-  const resource = useHallResource(
-    accountId ? JSON.stringify([accountId, revision]) : null,
-    load,
-  );
-  const applications = resource.status === 'ready' ? resource.data : [];
-  if (
-    isDashboardForbidden(mutationError) ||
-    (resource.status === 'error' && isDashboardForbidden(resource.error))
-  )
-    return <ForbiddenPage />;
+const sections = [
+  { id: 'applications', label: 'الطلبات', icon: ClipboardList },
+  { id: 'accounts', label: 'الحسابات', icon: UsersRound },
+  { id: 'halls', label: 'القاعات', icon: Building2 },
+  { id: 'reservations', label: 'الحجوزات', icon: CalendarDays },
+] as const;
+type Section = (typeof sections)[number]['id'];
 
-  function review(id: string, decision: 'APPROVED' | 'REJECTED') {
-    const reason = reasons[id]?.trim();
-    if (decision === 'REJECTED' && !reason) {
-      setMissingReason(id);
-      return;
-    }
-    setMissingReason(null);
-    void mutate(
-      `site/applications/${encodeURIComponent(id)}`,
-      'PATCH',
-      decision === 'REJECTED' ? { decision, reason } : { decision },
-    );
-  }
+export function SiteDashboard() {
+  const client = useDashboardRequests();
+  const [section, setSection] = useState<Section>('applications');
+  const [saved, setSaved] = useState('');
+  const [failedSection, setFailedSection] = useState<Section | null>(null);
+
+  const save: SiteSave = async (path, method, body, message) => {
+    setSaved('');
+    setFailedSection(null);
+    const ok = await client.mutate(path, method, body);
+    if (ok) setSaved(message);
+    else setFailedSection(section);
+    return ok;
+  };
+
+  if (isDashboardForbidden(client.mutationError)) return <ForbiddenPage />;
+
   return (
-    <div className="space-y-6">
-      <h1 className="text-midnight text-4xl font-bold">لوحة إدارة الموقع</h1>
-      <h2 className="text-2xl font-bold">طلبات أصحاب القاعات</h2>
-      {mutationError != null && <ErrorState title="تعذّر حفظ القرار" />}
-      {resource.status === 'error' && (
+    <DashboardLayout
+      title="لوحة إدارة الموقع"
+      navigationLabel="أقسام إدارة الموقع"
+      items={sections.map((item) => ({ ...item, disabled: client.busy }))}
+      active={section}
+      onSelect={(next) => {
+        if (next === section) return;
+        setSection(next);
+        setSaved('');
+        setFailedSection(null);
+      }}
+    >
+      {client.busy && <LoadingSpinner label="جارٍ حفظ التغييرات" />}
+      {saved && (
+        <p
+          role="status"
+          className="bg-success/10 text-success-strong rounded-control px-4 py-3 font-bold"
+        >
+          {saved}
+        </p>
+      )}
+      {failedSection === section && client.mutationError != null && (
         <ErrorState
-          title="تعذّر تحميل الطلبات"
-          action={
-            <Button variant="outline" onClick={resource.retry}>
-              إعادة المحاولة
-            </Button>
+          title="تعذّر حفظ التغييرات"
+          description={
+            client.mutationError instanceof ApiError &&
+            client.mutationError.status === 409
+              ? 'تغيّرت حالة البيانات. حدّث الصفحة وراجع الحالة الحالية قبل المحاولة مجدداً.'
+              : 'راجع البيانات وحاول مجدداً.'
           }
         />
       )}
-      {resource.status === 'loading' && (
-        <LoadingSpinner label="جارٍ تحميل الطلبات" />
-      )}
-      {resource.status === 'ready' && applications.length === 0 && (
-        <p>لا توجد طلبات حالياً.</p>
-      )}
-      {applications.map((app) => (
-        <Card key={app.id}>
-          <h3 className="text-2xl font-bold">{app.hallName}</h3>
-          <p>
-            {app.location} · <bdi>{app.contactPhone}</bdi>
-          </p>
-          <p>
-            الحالة:{' '}
-            {app.status === 'PENDING'
-              ? 'قيد المراجعة'
-              : app.status === 'APPROVED'
-                ? 'مقبول'
-                : 'مرفوض'}
-          </p>
-          {app.reason && <p>سبب الرفض: {app.reason}</p>}
-          {app.status === 'PENDING' && (
-            <div className="mt-4 space-y-3">
-              <Input
-                label="سبب الرفض"
-                value={reasons[app.id] ?? ''}
-                error={missingReason === app.id ? 'أدخل سبب الرفض.' : undefined}
-                onChange={(e) => {
-                  setReasons((old) => ({ ...old, [app.id]: e.target.value }));
-                  if (missingReason === app.id) setMissingReason(null);
-                }}
-              />
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  disabled={busy}
-                  onClick={() => review(app.id, 'APPROVED')}
-                >
-                  قبول
-                </Button>
-                <Button
-                  disabled={busy}
-                  variant="outline"
-                  onClick={() => review(app.id, 'REJECTED')}
-                >
-                  رفض
-                </Button>
-              </div>
-            </div>
-          )}
-        </Card>
-      ))}
-    </div>
+      <div key={section} className="dashboard-panel min-w-0">
+        {section === 'applications' && (
+          <SiteApplications client={client} save={save} />
+        )}
+        {section === 'accounts' && <SiteAccounts client={client} save={save} />}
+        {section === 'halls' && <SiteHalls client={client} save={save} />}
+        {section === 'reservations' && <SiteReservations client={client} />}
+      </div>
+    </DashboardLayout>
   );
 }

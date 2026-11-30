@@ -1,5 +1,12 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import { Building2 } from 'lucide-react';
+import {
+  Building2,
+  CalendarDays,
+  ClipboardPenLine,
+  ImagePlus,
+  Sparkles,
+  Store,
+} from 'lucide-react';
 import {
   Badge,
   Button,
@@ -10,14 +17,15 @@ import {
   Select,
 } from '@/components/ui';
 import { ApiError } from '@/api/transport';
-import { dateInLatakia } from '@/features/halls/hallDetails';
+import { dateInLatakia, numbers } from '@/features/halls/hallDetails';
 import { useHallResource } from '@/features/halls/useHallResource';
 import { ForbiddenPage } from '@/pages/RoutePages';
 import {
-  HallFieldsInputs,
-  OwnerHallEditor,
-  type HallDraft,
-} from './OwnerHallEditor';
+  DashboardLayout,
+  DashboardSkeleton,
+  DashboardStats,
+} from './DashboardLayout';
+import { HallFieldsInputs, OwnerHallEditor } from './OwnerHallEditor';
 import { OwnerHallSchedule, type HallMonth } from './OwnerHallSchedule';
 import { OwnerHallServices } from './OwnerHallServices';
 import {
@@ -25,7 +33,9 @@ import {
   decodeHallReport,
   decodeManagedHalls,
   decodeOwnerAvailability,
+  hallPatch,
   readHallFields,
+  type HallDraft,
   type HallServiceInput,
   type ManagedHall,
 } from './ownerHallData';
@@ -34,10 +44,19 @@ import {
   useDashboardRequests,
 } from './useDashboardRequests';
 
+const sections = [
+  { id: 'halls', label: 'قاعاتي', icon: Building2 },
+  { id: 'details', label: 'بيانات القاعة', icon: ImagePlus },
+  { id: 'services', label: 'الخدمات', icon: Sparkles },
+  { id: 'schedule', label: 'التوافر والتقارير', icon: CalendarDays },
+] as const;
+type Section = (typeof sections)[number]['id'];
+
 export function OwnerDashboard() {
   const { accountId, request, mutate, revision, busy, mutationError } =
     useDashboardRequests();
   const [selectedId, setSelectedId] = useState<string>();
+  const [section, setSection] = useState<Section>('halls');
   const [month, setMonth] = useState(() => dateInLatakia().slice(0, 7));
   const [calendarRevision, setCalendarRevision] = useState(0);
   const [saved, setSaved] = useState('');
@@ -160,27 +179,13 @@ export function OwnerDashboard() {
 
   function saveHall(draft: HallDraft) {
     if (!hall) return;
-    const { eventTimes, ...fields } = draft;
-    const savedMeals = new Map(
-      hall.eventTimes.map(({ time, mealPeriod }) => [time, mealPeriod]),
-    );
-    const timesChanged =
-      eventTimes.length !== savedMeals.size ||
-      eventTimes.some(
-        ({ time, mealPeriod }) => savedMeals.get(time) !== mealPeriod,
-      );
     const message =
       draft.status === hall.status
         ? 'تم حفظ بيانات القاعة.'
         : draft.status === 'PUBLISHED'
           ? 'تم نشر القاعة.'
           : 'تم إلغاء نشر القاعة.';
-    void save(
-      selectedPath,
-      'PATCH',
-      timesChanged ? { ...fields, eventTimes } : fields,
-      message,
-    );
+    void save(selectedPath, 'PATCH', hallPatch(hall, draft), message);
   }
 
   function saveService(input: HallServiceInput, id?: string) {
@@ -206,15 +211,49 @@ export function OwnerDashboard() {
     return ok;
   }
 
+  const activeSection = hall ? section : 'halls';
+  const published = halls.filter((item) => item.status === 'PUBLISHED').length;
+  const hallContext = hall && (
+    <Card
+      variant="outlined"
+      className="dashboard-filters flex flex-wrap items-end justify-between gap-3"
+      padding="sm"
+    >
+      <div className="w-full min-w-0 sm:max-w-xs">
+        <Select
+          label="اختر القاعة"
+          value={hall.id}
+          disabled={busy}
+          onChange={(event) => {
+            setSelectedId(event.currentTarget.value);
+            setSaved('');
+          }}
+        >
+          {halls.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <Badge variant={hall.status === 'PUBLISHED' ? 'success' : 'neutral'}>
+        {hall.status === 'PUBLISHED' ? 'منشورة' : 'مسودة'}
+      </Badge>
+    </Card>
+  );
+
   return (
-    <div className="space-y-6">
-      <header className="bg-midnight text-ivory rounded-card p-card">
-        <span
-          aria-hidden="true"
-          className="bg-gold-champagne mb-4 block h-px w-12"
-        />
-        <h1 className="text-4xl font-bold">لوحة صاحب القاعة</h1>
-      </header>
+    <DashboardLayout
+      title="لوحة صاحب القاعة"
+      navigationLabel="أقسام إدارة القاعة"
+      active={activeSection}
+      items={sections.map((item) => ({
+        ...item,
+        disabled: busy || (!hall && item.id !== 'halls'),
+      }))}
+      onSelect={setSection}
+      context={hallContext}
+    >
       {busy && <LoadingSpinner label="جارٍ حفظ التغييرات" />}
       {saved && (
         <p
@@ -245,83 +284,100 @@ export function OwnerDashboard() {
         />
       )}
       {hallsResource.status === 'loading' && (
-        <LoadingSpinner label="جارٍ تحميل القاعات" />
+        <DashboardSkeleton label="جارٍ تحميل القاعات" />
       )}
-      <Card variant="outlined">
-        <h2 className="text-midnight text-2xl font-bold">إضافة قاعة</h2>
-        <form onSubmit={create} className="mt-4">
-          <fieldset
-            disabled={working}
-            className="grid min-w-0 gap-4 sm:grid-cols-2"
-          >
-            <HallFieldsInputs />
-            {creationError && (
-              <p role="alert" className="text-danger sm:col-span-2">
-                {creationError}
-              </p>
-            )}
-            <Button type="submit" className="w-fit">
-              إضافة القاعة
-            </Button>
-          </fieldset>
-        </form>
-      </Card>
-      {hallsResource.status === 'ready' && !halls.length && (
-        <EmptyState
-          title="لا توجد قاعات مسجلة بعد"
-          icon={<Building2 aria-hidden="true" className="size-6" />}
-        />
-      )}
+      <div
+        hidden={activeSection !== 'halls'}
+        className="dashboard-panel space-y-4"
+      >
+        {hallsResource.status === 'ready' && (
+          <DashboardStats
+            label="ملخص القاعات"
+            items={[
+              {
+                label: 'إجمالي القاعات',
+                value: numbers.format(halls.length),
+                icon: Building2,
+              },
+              {
+                label: 'القاعات المنشورة',
+                value: numbers.format(published),
+                icon: Store,
+              },
+              {
+                label: 'القاعات المسودة',
+                value: numbers.format(halls.length - published),
+                icon: ClipboardPenLine,
+              },
+            ]}
+          />
+        )}
+        {hallsResource.status === 'ready' && !halls.length && (
+          <EmptyState
+            title="لا توجد قاعات مسجلة بعد"
+            description="أضف قاعتك الأولى لتتمكن من إعداد خدماتها ومواعيدها."
+            icon={<Building2 aria-hidden="true" className="size-6" />}
+          />
+        )}
+        <Card variant="outlined" className="dashboard-filters">
+          <h2 className="text-midnight text-2xl font-bold">إضافة قاعة</h2>
+          <form onSubmit={create} className="mt-4">
+            <fieldset
+              disabled={working}
+              className="grid min-w-0 gap-4 sm:grid-cols-2"
+            >
+              <HallFieldsInputs />
+              {creationError && (
+                <p role="alert" className="text-danger sm:col-span-2">
+                  {creationError}
+                </p>
+              )}
+              <Button type="submit" className="w-fit">
+                إضافة القاعة
+              </Button>
+            </fieldset>
+          </form>
+        </Card>
+      </div>
       {hall && (
         <>
-          <Card
-            variant="outlined"
-            className="flex flex-wrap items-end justify-between gap-4"
+          <div
+            hidden={activeSection !== 'details'}
+            className="dashboard-panel min-w-0"
           >
-            <div className="w-full sm:max-w-sm">
-              <Select
-                label="اختر القاعة"
-                value={hall.id}
-                onChange={(event) => {
-                  setSelectedId(event.currentTarget.value);
-                  setSaved('');
-                }}
-              >
-                {halls.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <Badge
-              variant={hall.status === 'PUBLISHED' ? 'success' : 'neutral'}
-            >
-              {hall.status === 'PUBLISHED' ? 'منشورة' : 'مسودة'}
-            </Badge>
-          </Card>
-          <OwnerHallEditor
-            key={hall.id}
-            hall={hall}
-            busy={working}
-            onSave={saveHall}
-          />
-          <OwnerHallServices
-            key={`services:${hall.id}`}
-            services={hall.services}
-            busy={working}
-            save={saveService}
-          />
-          <OwnerHallSchedule
-            key={`${hall.id}:${month}`}
-            month={month}
-            changeMonth={setMonth}
-            resource={report}
-            busy={working}
-            onSave={saveAvailability}
-          />
+            <OwnerHallEditor
+              key={hall.id}
+              hall={hall}
+              busy={working}
+              onSave={saveHall}
+            />
+          </div>
+          <div
+            hidden={activeSection !== 'services'}
+            className="dashboard-panel min-w-0"
+          >
+            <OwnerHallServices
+              key={`services:${hall.id}`}
+              services={hall.services}
+              busy={working}
+              save={saveService}
+            />
+          </div>
+          <div
+            hidden={activeSection !== 'schedule'}
+            className="dashboard-panel min-w-0"
+          >
+            <OwnerHallSchedule
+              key={`${hall.id}:${month}`}
+              month={month}
+              changeMonth={setMonth}
+              resource={report}
+              busy={working}
+              onSave={saveAvailability}
+            />
+          </div>
         </>
       )}
-    </div>
+    </DashboardLayout>
   );
 }
