@@ -1,0 +1,76 @@
+.checkout-banner {
+  background-image: radial-gradient(
+    ellipse at 12% 75%,
+    var(--color-emerald),
+    transparent 70%
+  );
+}
+
+.checkout-banner::before {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 13%;
+  inset-inline-end: -3%;
+  width: min(55%, 30rem);
+  height: 150%;
+  border: 1px solid
+    color-mix(in oklab, var(--color-gold-light) 32%, transparent);
+  border-radius: 50% 50% 0 0;
+  box-shadow:
+    0 0 0 0.5rem var(--color-emerald-dark),
+    0 0 0 calc(0.5rem + 1px)
+      color-mix(in oklab, var(--color-gold-light) 22%, transparent);
+  content: '';
+}
+
+.checkout-payment-banner {
+  background-image: radial-gradient(
+    ellipse at 10% 70%,
+    var(--color-emerald),
+    transparent 70%
+  );
+  border-block-end: 1px solid var(--color-gold);
+}
+
+.checkout-steps li + li {
+  border-block-start: 1px solid
+    color-mix(in oklab, var(--color-gold) 26%, transparent);
+}
+
+.checkout-amounts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.checkout-amounts dd {
+  min-width: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 40rem) {
+  .checkout-steps li + li {
+    border-block-start: 0;
+    border-inline-start: 1px solid
+      color-mix(in oklab, var(--color-gold) 26%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkout-banner,
+  .checkout-payment-banner {
+    animation: checkout-enter 850ms var(--ease-luxury) both;
+  }
+
+  @keyframes checkout-enter {
+    from {
+      transform: translateY(2.25rem);
+      opacity: 0.72;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,65 @@
+.account-banner {
+  background-image: radial-gradient(
+    ellipse at 10% 20%,
+    var(--color-emerald),
+    transparent 72%
+  );
+}
+
+.owner-application-heading {
+  font-family: 'Amiri', var(--font-heading);
+}
+
+.account-banner::before,
+.account-banner::after {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 14%;
+  inset-inline-end: -4%;
+  width: min(56%, 30rem);
+  height: 153%;
+  border: 1px solid
+    color-mix(in oklab, var(--color-gold-light) 37%, transparent);
+  border-radius: 50% 50% 0 0;
+  content: '';
+  pointer-events: none;
+}
+
+.account-banner::after {
+  inset-block-start: 21%;
+  inset-inline-end: -6%;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-banner {
+    animation: account-enter 850ms var(--ease-luxury) both;
+  }
+
+  .owner-application-logo[data-visible] {
+    animation: owner-logo-enter 760ms var(--ease-luxury) 100ms both;
+  }
+
+  @keyframes owner-logo-enter {
+    from {
+      opacity: 0.35;
+      transform: scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes account-enter {
+    from {
+      opacity: 0.74;
+      transform: translateY(2.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

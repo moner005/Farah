@@ -1,0 +1,75 @@
+.reservation-banner {
+  background-image: radial-gradient(
+    ellipse at 8% 24%,
+    var(--color-emerald),
+    transparent 70%
+  );
+}
+
+.reservation-banner::before,
+.reservation-banner::after {
+  position: absolute;
+  inset-block-start: 12%;
+  inset-inline-end: -4%;
+  z-index: -1;
+  width: min(52%, 30rem);
+  height: 150%;
+  border: 1px solid
+    color-mix(in oklab, var(--color-gold-light) 37%, transparent);
+  border-radius: 50% 50% 0 0;
+  content: '';
+}
+
+.reservation-banner::after {
+  inset-block-start: 19%;
+  inset-inline-end: -6%;
+  opacity: 0.65;
+}
+
+.reservation-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.reservation-lines dd {
+  min-width: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reservation-banner {
+    animation: reservation-enter 840ms var(--ease-luxury) both;
+  }
+
+  .reservation-link svg {
+    transition: translate var(--motion-base) var(--ease-luxury);
+  }
+
+  .reservation-link:is(:hover, :focus-visible) svg {
+    translate: -0.25rem 0;
+  }
+
+  @keyframes reservation-enter {
+    from {
+      opacity: 0.75;
+      transform: translateY(2.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.reservation-grid > .scroll-reveal:nth-child(3n + 2) {
+  --reveal-start: 14%;
+  --reveal-end: 88%;
+}
+
+.reservation-grid > .scroll-reveal:nth-child(3n) {
+  --reveal-start: 25%;
+  --reveal-end: 97%;
+}

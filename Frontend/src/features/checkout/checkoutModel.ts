@@ -1,0 +1,83 @@
+// UI data supplied by a verified API adapter once the booking contracts exist.
+export type CheckoutSelection = { hallId: string; date: string; time: string };
+export type CheckoutContact = { name: string; email: string; phone: string };
+
+type ServiceOption = { id: string; label: string };
+type EventTime = {
+  id: string;
+  label: string;
+  eligibleServices: readonly ServiceOption[];
+};
+
+export type CheckoutEvent = {
+  hallId: string;
+  hallName: string;
+  date: string;
+  times: readonly EventTime[];
+};
+
+export type QuoteSelection = CheckoutSelection & {
+  serviceIds: readonly string[];
+};
+
+export type CheckoutQuote = {
+  selection: QuoteSelection;
+  basePriceSyp: number;
+  extras: readonly { id: string; label: string; priceSyp: number }[];
+  totalSyp: number;
+  depositSyp: number;
+  balanceSyp: number;
+};
+
+export type CheckoutState<T> =
+  | { status: 'unavailable' }
+  | { status: 'loading' }
+  | { status: 'error'; retry: () => void }
+  | { status: 'ready'; data: T };
+
+const dateLabel = new Intl.DateTimeFormat('ar-SY', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+
+const syp = new Intl.NumberFormat('ar-SY', {
+  style: 'currency',
+  currency: 'SYP',
+});
+
+export function formatSyp(amount: number) {
+  return syp.format(amount);
+}
+
+export function formatCheckoutDate(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const value = new Date(`${date}T00:00:00Z`);
+  if (
+    !Number.isFinite(value.getTime()) ||
+    value.toISOString().slice(0, 10) !== date
+  )
+    return null;
+  return dateLabel.format(value);
+}
+
+export function readCheckoutSelection(
+  search: URLSearchParams,
+): CheckoutSelection | null {
+  const hallId = search.get('hallId');
+  const date = search.get('date');
+  const time = search.get('time');
+  return hallId?.trim() && date && formatCheckoutDate(date) && time?.trim()
+    ? { hallId, date, time }
+    : null;
+}
+
+export function matchesQuote(quote: CheckoutQuote, selection: QuoteSelection) {
+  const quoted = quote.selection;
+  return (
+    quoted.hallId === selection.hallId &&
+    quoted.date === selection.date &&
+    quoted.time === selection.time &&
+    quoted.serviceIds.length === selection.serviceIds.length &&
+    selection.serviceIds.every((id) => quoted.serviceIds.includes(id))
+  );
+}
