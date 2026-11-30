@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
-import { isDashboardPath } from '@/app/dashboardRoutes';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
-import { GoldenCursorTrail } from './GoldenCursorTrail';
 import { GoldenThreadTransition } from './GoldenThreadTransition';
 import { PublicFooter } from './PublicFooter';
 import { PublicNavbar } from './PublicNavbar';
@@ -54,9 +52,6 @@ export function PublicLayout() {
         )}
       </main>
       <GoldenThreadTransition />
-      {!isDashboardPath(pathname) && (
-        <GoldenCursorTrail key={`cursor:${pathname}`} />
-      )}
       <PublicFooter />
       <ScrollRestoration />
     </div>
