@@ -9,7 +9,7 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
 const variants = {
   default: 'border-border/80 bg-surface shadow-card',
   outlined: 'border-border bg-surface',
-  elevated: 'border-gold-light/50 bg-surface shadow-lift',
+  elevated: 'border-gold-champagne/50 bg-surface shadow-lift',
 };
 
 const paddings = { none: '', sm: 'p-4 sm:p-5', md: 'p-card' };

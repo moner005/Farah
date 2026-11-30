@@ -4,6 +4,7 @@ import { LoginPage, RegisterPage } from '@/features/auth/AuthPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { HallDetailsPage } from '@/pages/HallDetailsPage';
+import { HallsPage } from '@/pages/HallsPage';
 import { HallOwnerApplicationPage } from '@/pages/HallOwnerApplicationPage';
 import { Home } from '@/pages/Home';
 import { ProfilePage } from '@/pages/ProfilePage';
@@ -13,7 +14,6 @@ import {
 } from '@/pages/ReservationsPages';
 import {
   ForbiddenPage,
-  HallsPage,
   NotFoundPage,
   PlaceholderPage,
   RouteErrorPage,
@@ -52,6 +52,11 @@ const router = createBrowserRouter([
                 path: 'checkout',
                 Component: CheckoutPage,
               },
+            ],
+          },
+          {
+            element: <RequireAccess role="CUSTOMER" />,
+            children: [
               {
                 path: 'reservations',
                 Component: ReservationsPage,

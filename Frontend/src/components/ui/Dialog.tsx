@@ -42,14 +42,14 @@ export function Dialog({
         if (event.target === event.currentTarget) onOpenChange(false);
       }}
       className={cn(
-        'bg-surface text-ink shadow-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-dialog border-0 p-0 backdrop:bg-emerald-dark/65 backdrop:backdrop-blur-[3px]',
+        'bg-surface text-ink shadow-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-dialog border-0 p-0 backdrop:bg-midnight/65 backdrop:backdrop-blur-[3px]',
         className,
       )}
     >
       <div className="p-card">
         <div className="flex items-start justify-between gap-5">
           <div>
-            <h2 id={titleId} className="text-emerald-dark text-2xl font-bold">
+            <h2 id={titleId} className="text-midnight text-2xl font-bold">
               {title}
             </h2>
             {description && (
@@ -62,7 +62,7 @@ export function Dialog({
             type="button"
             aria-label="إغلاق"
             onClick={() => onOpenChange(false)}
-            className="text-muted hover:bg-ivory hover:text-emerald-dark inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
+            className="text-muted hover:bg-ivory hover:text-midnight inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
           >
             <X aria-hidden="true" className="size-5" />
           </button>

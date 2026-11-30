@@ -36,7 +36,7 @@ export function Checkbox({
             props['aria-describedby'],
           )}
           className={cn(
-            'border-border text-emerald accent-emerald mt-1 size-5 shrink-0 rounded border focus-visible:outline-offset-2 disabled:opacity-60',
+            'border-border text-navy accent-navy mt-1 size-5 shrink-0 rounded border focus-visible:outline-offset-2 disabled:opacity-60',
             className,
           )}
         />

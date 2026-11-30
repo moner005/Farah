@@ -1,0 +1,89 @@
+@property --hall-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.cinematic-hall-card:focus-within {
+  border-color: var(--color-gold);
+  box-shadow: var(--shadow-lift);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cinematic-hall-card:hover {
+    border-color: var(--color-gold);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic-hall-card {
+    transition:
+      border-color var(--motion-base) ease,
+      box-shadow 420ms var(--ease-luxury),
+      translate 420ms var(--ease-luxury);
+  }
+
+  .cinematic-hall-card::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--hall-border-angle),
+      var(--color-gold-dark),
+      var(--color-gold-royal) 54%,
+      var(--color-gold-champagne) 72%,
+      var(--color-ivory) 77%,
+      var(--color-gold) 88%,
+      var(--color-gold-dark)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    content: '';
+    transition: opacity 400ms var(--ease-luxury);
+  }
+
+  .cinematic-hall-card .hall-card-photo img {
+    transition: scale 1150ms var(--ease-luxury);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cinematic-hall-card:hover {
+      translate: 0 -0.28rem;
+    }
+
+    .cinematic-hall-card:hover::after {
+      opacity: 1;
+      animation: hall-border-sweep 1300ms var(--ease-luxury) both;
+    }
+
+    .cinematic-hall-card:hover .hall-card-photo img {
+      scale: 1.085;
+    }
+  }
+
+  .cinematic-hall-card:has(:focus-visible) {
+    translate: 0 -0.28rem;
+  }
+
+  .cinematic-hall-card:has(:focus-visible)::after {
+    opacity: 1;
+    animation: hall-border-sweep 1300ms var(--ease-luxury) both;
+  }
+
+  .cinematic-hall-card:has(:focus-visible) .hall-card-photo img {
+    scale: 1.085;
+  }
+
+  @keyframes hall-border-sweep {
+    to {
+      --hall-border-angle: 1turn;
+    }
+  }
+}

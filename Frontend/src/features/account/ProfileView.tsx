@@ -1,7 +1,13 @@
 import { UserRound } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { ApiError } from '@/api/client';
-import type { Account, ProfileUpdate } from '@/api/authContract';
+import type { Account, ProfileUpdate, Role } from '@/api/authContract';
 import {
   Badge,
   Button,
@@ -11,11 +17,7 @@ import {
   LoadingSpinner,
   Skeleton,
 } from '@/components/ui';
-import {
-  AccountBanner,
-  ApplicationStatus,
-  type OwnerApplicationStatus,
-} from './AccountSections';
+import { AccountBanner } from './AccountSections';
 import './account.css';
 
 export type ProfileState =
@@ -31,7 +33,15 @@ const roles = {
   SITE_OWNER: 'مالك الموقع',
 } as const;
 
-function ProfileForm({ user, save }: { user: Account; save: Save }) {
+function ProfileForm({
+  user,
+  save,
+  role,
+}: {
+  user: Account;
+  save: Save;
+  role?: Role;
+}) {
   const [saved, setSaved] = useState(user);
   const [draft, setDraft] = useState({ name: user.name, phone: user.phone });
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
@@ -109,11 +119,9 @@ function ProfileForm({ user, save }: { user: Account; save: Save }) {
             aria-hidden="true"
             className="text-gold-dark size-6 shrink-0"
           />
-          <h2 className="text-emerald-dark text-3xl font-bold">
-            بيانات الحساب
-          </h2>
+          <h2 className="text-midnight text-3xl font-bold">بيانات الحساب</h2>
         </div>
-        <Badge variant="gold">{roles[saved.role]}</Badge>
+        <Badge variant="gold">{roles[role ?? saved.role]}</Badge>
       </div>
       <form noValidate onSubmit={submit} className="space-y-5">
         <fieldset
@@ -156,7 +164,7 @@ function ProfileForm({ user, save }: { user: Account; save: Save }) {
           <p
             role={feedback.kind === 'error' ? 'alert' : 'status'}
             className={
-              feedback.kind === 'error' ? 'text-danger' : 'text-emerald'
+              feedback.kind === 'error' ? 'text-danger' : 'text-success'
             }
           >
             {feedback.text}
@@ -180,11 +188,13 @@ function ProfileForm({ user, save }: { user: Account; save: Save }) {
 export function ProfileView({
   state,
   save,
+  role,
   application,
 }: {
   state: ProfileState;
   save: Save;
-  application?: OwnerApplicationStatus;
+  role?: Role;
+  application?: ReactNode;
 }) {
   return (
     <div className="space-y-7 sm:space-y-9">
@@ -196,7 +206,7 @@ export function ProfileView({
           <Card variant="outlined">
             <LoadingSpinner
               label="جارٍ تحميل بيانات الحساب"
-              className="text-emerald mb-4"
+              className="text-navy mb-4"
             />
             <Skeleton className="h-28" />
           </Card>
@@ -212,9 +222,14 @@ export function ProfileView({
           />
         )}
         {state.status === 'ready' && (
-          <ProfileForm key={state.user.id} user={state.user} save={save} />
+          <ProfileForm
+            key={state.user.id}
+            user={state.user}
+            save={save}
+            role={role}
+          />
         )}
-        <ApplicationStatus application={application} />
+        {application}
       </div>
     </div>
   );

@@ -11,10 +11,10 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants = {
-  primary: 'bg-emerald text-white enabled:hover:bg-emerald-dark shadow-card',
-  gold: 'border border-gold/60 bg-gold-light text-emerald-dark enabled:hover:bg-gold-light/80 shadow-card',
-  outline: 'border border-emerald text-emerald enabled:hover:bg-emerald/5',
-  ghost: 'text-emerald enabled:hover:bg-emerald/8',
+  primary: 'bg-navy text-white enabled:hover:bg-navy-hover shadow-card',
+  gold: 'border border-gold/60 bg-gold-royal text-midnight enabled:hover:bg-gold-champagne shadow-card',
+  outline: 'border border-navy text-navy enabled:hover:bg-navy/5',
+  ghost: 'text-navy enabled:hover:bg-navy/8',
 };
 
 const sizes = {
@@ -42,6 +42,7 @@ export function Button({
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-control text-center font-bold transition-[background-color,border-color,box-shadow,translate] duration-(--motion-base) ease-luxury motion-safe:enabled:hover:-translate-y-0.5 motion-safe:enabled:active:translate-y-0 focus-visible:outline-offset-2 disabled:opacity-55',
         variants[variant],
+        (variant === 'primary' || variant === 'gold') && 'gold-shimmer',
         sizes[size],
         fullWidth && 'w-full',
         className,

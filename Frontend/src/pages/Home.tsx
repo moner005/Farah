@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarDays, CircleCheck, MapPin } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Container } from '@/components/ui/Container';
+import { RoyalDivider } from '@/components/ui/RoyalDivider';
 import { FeaturedHalls } from '@/features/halls/FeaturedHalls';
 import { HomePage } from './HomePage';
 import './home.css';
@@ -31,12 +32,12 @@ function HowItWorks() {
   return (
     <section
       aria-labelledby="how-it-works-title"
-      className="home-journey bg-emerald-dark text-ivory relative isolate overflow-clip py-section"
+      className="home-journey bg-midnight text-ivory relative isolate overflow-clip py-section"
     >
       <div aria-hidden="true" className="home-journey-pattern home-parallax" />
       <Container size="wide">
         <div data-reveal="start" className="mb-10 max-w-2xl md:mb-14">
-          <div aria-hidden="true" className="home-ornament mb-6" />
+          <RoyalDivider onDark className="mb-6" />
           <h2
             id="how-it-works-title"
             className="text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
@@ -88,14 +89,14 @@ function HallOwnerSection() {
       <Container size="wide">
         <div
           data-reveal="end"
-          className="home-owner-panel bg-emerald-dark border-gold/60 relative isolate grid items-center gap-7 overflow-clip rounded-card border px-[clamp(1.5rem,6vw,5rem)] py-[clamp(3rem,7vw,6rem)] md:grid-cols-[1fr_auto] md:gap-10"
+          className="home-owner-panel bg-midnight border-gold/60 relative isolate grid items-center gap-7 overflow-clip rounded-card border px-[clamp(1.5rem,6vw,5rem)] py-[clamp(3rem,7vw,6rem)] md:grid-cols-[1fr_auto] md:gap-10"
         >
           <div
             aria-hidden="true"
             className="home-owner-arch home-parallax absolute inset-0 -z-10"
           />
           <div className="max-w-2xl">
-            <div aria-hidden="true" className="home-ornament mb-5" />
+            <RoyalDivider onDark className="mb-5" />
             <h2
               id="hall-owner-title"
               className="text-ivory text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
@@ -108,7 +109,7 @@ function HallOwnerSection() {
           </div>
           <Link
             to="/apply"
-            className="home-cta bg-gold-light text-emerald-dark hover:bg-ivory inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-control px-6 font-bold focus-visible:outline-gold-light"
+            className="home-cta gold-shimmer bg-gold-royal text-midnight hover:bg-gold-champagne inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-control px-6 font-bold duration-(--motion-base) ease-luxury focus-visible:outline-gold-champagne"
           >
             سجّل قاعتك
             <ArrowLeft aria-hidden="true" className="size-4" />
@@ -147,7 +148,7 @@ export function Home() {
     <>
       <HomePage />
       <div ref={sections}>
-        <FeaturedHalls state={{ status: 'unavailable' }} />
+        <FeaturedHalls />
         <HowItWorks />
         <HallOwnerSection />
       </div>

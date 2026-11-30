@@ -1,7 +1,7 @@
 .hall-details-banner {
   background-image: radial-gradient(
     ellipse at 10% 70%,
-    var(--color-emerald),
+    var(--color-navy),
     transparent 65%
   );
 }
@@ -14,11 +14,11 @@
   width: min(47vw, 28rem);
   height: 140%;
   border: 1px solid
-    color-mix(in oklab, var(--color-gold-light) 36%, transparent);
+    color-mix(in oklab, var(--color-gold-champagne) 36%, transparent);
   border-radius: 50% 50% 0 0;
   box-shadow:
-    0 0 0 0.5rem var(--color-emerald-dark),
+    0 0 0 0.5rem var(--color-midnight),
     0 0 0 calc(0.5rem + 1px)
-      color-mix(in oklab, var(--color-gold-light) 24%, transparent);
+      color-mix(in oklab, var(--color-gold-champagne) 24%, transparent);
   content: '';
 }

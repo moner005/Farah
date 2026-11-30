@@ -1,6 +1,7 @@
 import { ArrowLeft, CalendarDays, ShieldCheck } from 'lucide-react';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import type { CheckoutOutcome } from '@/api/reservationCheckout';
 import {
   Button,
   Card,
@@ -13,7 +14,6 @@ import {
 import { BookingSummary } from './BookingSummary';
 import { BookingConfirmation } from './BookingConfirmation';
 import { ShamCashPayment } from './ShamCashPayment';
-import type { PaymentState, SubmitPayment } from './paymentModel';
 import {
   formatCheckoutDate,
   matchesQuote,
@@ -22,8 +22,9 @@ import {
   type CheckoutQuote,
   type CheckoutSelection,
   type CheckoutState,
-  type QuoteSelection,
 } from './checkoutModel';
+import { useCheckoutQuote } from './useCheckoutQuote';
+import { useCheckoutPayment } from './useCheckoutPayment';
 import './checkout.css';
 
 const steps = [
@@ -37,28 +38,57 @@ type Props = {
   selection: CheckoutSelection | null;
   contact: CheckoutContact;
   eventState: CheckoutState<CheckoutEvent>;
-  quoteState: CheckoutState<CheckoutQuote>;
-  onSelectionChange?: (selection: QuoteSelection) => void;
-  submitPayment?: SubmitPayment;
+  accessToken: string;
+  customerId: string;
+  onUnauthorized: () => void;
+  refreshAvailability: () => void;
 };
 
 export function CheckoutView({
   selection,
   contact,
   eventState,
-  quoteState,
-  onSelectionChange,
-  submitPayment,
+  accessToken,
+  customerId,
+  onUnauthorized,
+  refreshAvailability,
 }: Props) {
   const formId = useId();
-  const inFlight = useRef(false);
-  const [payment, setPayment] = useState<PaymentState>({ status: 'idle' });
   const [selectedPayment, setSelectedPayment] = useState(false);
-  const [blockedQuote, setBlockedQuote] = useState<CheckoutQuote | null>(null);
-  const [draft, setDraft] = useState(() => contact);
-  const [timeId, setTimeId] = useState(selection?.time ?? '');
+  const [outcome, setOutcome] = useState<CheckoutOutcome>('SUCCEEDED');
+  const [reviewRequired, setReviewRequired] = useState(false);
+  const [reviewedQuote, setReviewedQuote] = useState<CheckoutQuote | null>(
+    null,
+  );
+  const {
+    state: payment,
+    pending,
+    send,
+  } = useCheckoutPayment(customerId, accessToken, onUnauthorized, () => {
+    setReviewRequired(true);
+    setReviewedQuote(null);
+    refreshAvailability();
+  });
+  const [draft, setDraft] = useState(() =>
+    pending
+      ? { ...contact, name: pending.customerName, phone: pending.customerPhone }
+      : contact,
+  );
+  const [timeId, setTimeId] = useState(() => {
+    if (
+      selection &&
+      pending?.hallId === selection.hallId &&
+      pending.eventDate === selection.date
+    )
+      return pending.eventTime;
+    return selection?.time ?? '';
+  });
   const [selectedServices, setSelectedServices] = useState<readonly string[]>(
-    [],
+    () =>
+      pending?.hallId === selection?.hallId &&
+      pending?.eventDate === selection?.date
+        ? (pending?.serviceIds ?? [])
+        : [],
   );
   const event =
     eventState.status === 'ready' &&
@@ -75,6 +105,12 @@ export function CheckoutView({
     selection && time
       ? { ...selection, time: time.id, serviceIds: validServices }
       : null;
+  const { state: quoteState, refresh: refreshQuote } = useCheckoutQuote(
+    quoteSelection,
+    accessToken,
+    onUnauthorized,
+    refreshAvailability,
+  );
   const quote =
     quoteState.status === 'ready' &&
     quoteSelection &&
@@ -82,19 +118,23 @@ export function CheckoutView({
       ? quoteState.data
       : null;
   const needsReview =
-    blockedQuote !== null && (!quote || blockedQuote === quote);
-  const displayQuote = needsReview ? null : quote;
-  const processing = payment.status === 'processing';
+    reviewRequired && (quote === null || reviewedQuote !== quote);
+  const displayQuote =
+    pending && pending.quoteVersion !== quote?.quoteVersion ? null : quote;
+  const locked = pending !== null;
+  const mealSelected = eligibleServices.some(
+    (service) => service.isMeal && validServices.includes(service.id),
+  );
   const canPay = Boolean(
     quote &&
-    submitPayment &&
     selectedPayment &&
     !needsReview &&
-    !processing &&
-    payment.status !== 'unresolved' &&
-    draft.name.trim() &&
+    !locked &&
+    draft.name.trim().length >= 1 &&
+    draft.name.trim().length <= 100 &&
     draft.email.trim() &&
-    draft.phone.trim(),
+    draft.phone.trim().length >= 5 &&
+    draft.phone.trim().length <= 30,
   );
 
   function changeOptions(nextTime: string, serviceIds: readonly string[]) {
@@ -106,43 +146,21 @@ export function CheckoutView({
     );
     setTimeId(next.id);
     setSelectedServices(remaining);
-    onSelectionChange?.({ ...selection, time: next.id, serviceIds: remaining });
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current || !canPay || !quote || !submitPayment) return;
-
-    inFlight.current = true;
-    setPayment({ status: 'processing' });
-    try {
-      const outcome = await submitPayment({
-        method: 'sham-cash',
-        quote,
-        contact: {
-          name: draft.name.trim(),
-          email: draft.email.trim(),
-          phone: draft.phone.trim(),
-        },
-      });
-      if (
-        outcome.status === 'availability-conflict' ||
-        outcome.status === 'quote-changed'
-      ) {
-        setBlockedQuote(quote);
-      }
-      setPayment(
-        outcome.status === 'confirmed' &&
-          !outcome.reservation.reservationId.trim()
-          ? { status: 'unresolved' }
-          : outcome,
-      );
-    } catch {
-      // A lost response does not establish whether the server accepted the payment.
-      setPayment({ status: 'unresolved' });
-    } finally {
-      inFlight.current = false;
-    }
+    if (!canPay || !quote) return;
+    void send({
+      hallId: quote.selection.hallId,
+      eventDate: quote.selection.date,
+      eventTime: quote.selection.time,
+      serviceIds: quote.selection.serviceIds,
+      quoteVersion: quote.quoteVersion,
+      outcome,
+      customerName: draft.name.trim(),
+      customerPhone: draft.phone.trim(),
+    });
   }
 
   if (payment.status === 'confirmed')
@@ -150,8 +168,8 @@ export function CheckoutView({
 
   return (
     <div className="checkout-page space-y-7 sm:space-y-9">
-      <header className="checkout-banner bg-emerald-dark text-ivory relative isolate overflow-hidden rounded-dialog px-card py-9 sm:px-10 sm:py-12">
-        <div className="bg-gold-light mb-5 h-px w-14" aria-hidden="true" />
+      <header className="checkout-banner bg-midnight text-ivory relative isolate overflow-hidden rounded-dialog px-card py-9 sm:px-10 sm:py-12">
+        <div className="bg-gold-champagne mb-5 h-px w-14" aria-hidden="true" />
         <h1 className="text-4xl leading-tight font-bold sm:text-6xl">
           إتمام الحجز
         </h1>
@@ -164,18 +182,33 @@ export function CheckoutView({
         <ol className="checkout-steps border-gold/35 bg-surface grid gap-px overflow-hidden rounded-card border sm:grid-cols-4">
           {steps.map(({ id, number, label }) => (
             <li key={id}>
-              <a
-                href={`#${id}`}
-                className="text-emerald-dark hover:bg-gold-light/20 focus-visible:outline-offset-[-3px] flex min-h-12 items-center gap-3 px-4 py-3 font-bold transition-colors"
-              >
+              {id === 'checkout-payment' && !displayQuote && !pending ? (
                 <span
-                  aria-hidden="true"
-                  className="bg-gold-light/45 text-emerald-dark grid size-7 shrink-0 place-items-center rounded-full"
+                  aria-disabled="true"
+                  className="text-muted flex min-h-12 items-center gap-3 px-4 py-3 font-bold"
                 >
-                  {number}
+                  <span
+                    aria-hidden="true"
+                    className="bg-ivory grid size-7 shrink-0 place-items-center rounded-full"
+                  >
+                    {number}
+                  </span>
+                  {label}
                 </span>
-                {label}
-              </a>
+              ) : (
+                <a
+                  href={`#${id}`}
+                  className="text-midnight hover:bg-gold-champagne/20 focus-visible:outline-offset-[-3px] flex min-h-12 items-center gap-3 px-4 py-3 font-bold transition-colors"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="bg-gold-champagne/45 text-midnight grid size-7 shrink-0 place-items-center rounded-full"
+                  >
+                    {number}
+                  </span>
+                  {label}
+                </a>
+              )}
             </li>
           ))}
         </ol>
@@ -196,7 +229,7 @@ export function CheckoutView({
                 />
                 <h2
                   id="checkout-event-title"
-                  className="text-emerald-dark text-3xl leading-tight font-bold"
+                  className="text-midnight text-3xl leading-tight font-bold"
                 >
                   الموعد والخدمات
                 </h2>
@@ -231,7 +264,7 @@ export function CheckoutView({
               {selection && eventState.status === 'loading' && (
                 <LoadingSpinner
                   label="جارٍ التحقق من التوافر"
-                  className="text-emerald mt-4"
+                  className="text-navy mt-4"
                 />
               )}
               {selection && eventState.status === 'error' && (
@@ -256,7 +289,7 @@ export function CheckoutView({
                   <>
                     <Select
                       label="وقت بدء المناسبة"
-                      disabled={processing}
+                      disabled={locked}
                       value={time?.id ?? ''}
                       onChange={(e) =>
                         changeOptions(e.currentTarget.value, validServices)
@@ -274,27 +307,40 @@ export function CheckoutView({
                       ))}
                     </Select>
                     {time && (
-                      <fieldset
-                        disabled={processing}
-                        className="mt-5 space-y-2"
-                      >
-                        <legend className="text-emerald-dark mb-2 font-bold">
+                      <fieldset disabled={locked} className="mt-5 space-y-2">
+                        <legend className="text-midnight mb-2 font-bold">
                           الخدمات الإضافية
                         </legend>
                         {eligibleServices.length ? (
                           eligibleServices.map((service) => (
                             <div
                               key={service.id}
-                              className="border-border has-[:checked]:border-emerald has-[:checked]:bg-emerald/5 hover:bg-ivory rounded-control border p-3 transition-colors"
+                              className="border-border has-[:checked]:border-navy has-[:checked]:bg-navy/5 hover:bg-ivory rounded-control border p-3 transition-colors"
                             >
                               <Checkbox
                                 label={service.label}
                                 checked={validServices.includes(service.id)}
+                                disabled={
+                                  validServices.length >= 15 &&
+                                  !validServices.includes(service.id) &&
+                                  !(service.isMeal && mealSelected)
+                                }
                                 onChange={(e) =>
                                   changeOptions(
                                     time.id,
                                     e.currentTarget.checked
-                                      ? [...validServices, service.id]
+                                      ? [
+                                          ...validServices.filter(
+                                            (id) =>
+                                              !service.isMeal ||
+                                              !eligibleServices.some(
+                                                (option) =>
+                                                  option.id === id &&
+                                                  option.isMeal,
+                                              ),
+                                          ),
+                                          service.id,
+                                        ]
                                       : validServices.filter(
                                           (id) => id !== service.id,
                                         ),
@@ -306,6 +352,11 @@ export function CheckoutView({
                         ) : (
                           <p className="text-muted text-sm">
                             لا توجد خدمات إضافية متاحة لهذا الوقت.
+                          </p>
+                        )}
+                        {validServices.length >= 15 && (
+                          <p className="text-muted text-sm">
+                            يمكنك اختيار ما يصل إلى ١٥ خدمة.
                           </p>
                         )}
                       </fieldset>
@@ -330,7 +381,7 @@ export function CheckoutView({
                       }
                     : '/halls'
                 }
-                className="text-emerald mt-3 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                className="text-navy mt-3 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
               >
                 {selection ? 'العودة إلى صفحة القاعة' : 'تصفّح القاعات'}
                 <ArrowLeft aria-hidden="true" className="size-4" />
@@ -351,13 +402,13 @@ export function CheckoutView({
                 />
                 <h2
                   id="checkout-contact-title"
-                  className="text-emerald-dark text-3xl leading-tight font-bold"
+                  className="text-midnight text-3xl leading-tight font-bold"
                 >
                   بيانات التواصل
                 </h2>
               </div>
               <fieldset
-                disabled={processing}
+                disabled={locked}
                 className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2"
               >
                 <div className="sm:col-span-2">
@@ -366,6 +417,7 @@ export function CheckoutView({
                     autoComplete="name"
                     value={draft.name}
                     required
+                    maxLength={100}
                     onChange={(e) =>
                       setDraft({ ...draft, name: e.currentTarget.value })
                     }
@@ -389,6 +441,8 @@ export function CheckoutView({
                   autoComplete="tel"
                   value={draft.phone}
                   required
+                  minLength={5}
+                  maxLength={30}
                   onChange={(e) =>
                     setDraft({ ...draft, phone: e.currentTarget.value })
                   }
@@ -397,7 +451,18 @@ export function CheckoutView({
             </Card>
           </section>
         </form>
-        <BookingSummary quote={displayQuote} state={quoteState} />
+        <BookingSummary quote={displayQuote} state={quoteState}>
+          {reviewRequired && quote && !locked && (
+            <Checkbox
+              className="mt-4"
+              label="راجعت عرض السعر المحدّث"
+              checked={reviewedQuote === quote}
+              onChange={(event) =>
+                setReviewedQuote(event.currentTarget.checked ? quote : null)
+              }
+            />
+          )}
+        </BookingSummary>
       </div>
       <ShamCashPayment
         formId={formId}
@@ -405,14 +470,13 @@ export function CheckoutView({
         state={payment}
         selected={selectedPayment}
         onSelect={() => setSelectedPayment(true)}
+        outcome={outcome}
+        onOutcome={setOutcome}
         canPay={canPay}
-        paymentAvailable={Boolean(submitPayment)}
+        pending={pending}
+        onRetry={() => void send(null)}
         needsReview={needsReview}
-        onRefreshQuote={
-          onSelectionChange && quoteSelection
-            ? () => onSelectionChange(quoteSelection)
-            : undefined
-        }
+        onRefreshQuote={quoteSelection ? refreshQuote : undefined}
       />
     </div>
   );

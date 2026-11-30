@@ -32,7 +32,7 @@ const shortWeekdays = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع
 const statusStyles = {
   available: {
     label: 'متاح',
-    color: 'border-emerald bg-emerald/10 text-emerald-dark',
+    color: 'border-success bg-success/10 text-success-strong',
   },
   booked: {
     label: 'محجوز',
@@ -40,7 +40,7 @@ const statusStyles = {
   },
   blocked: {
     label: 'مغلق',
-    color: 'border-gold bg-gold-light/40 text-gold-dark',
+    color: 'border-gold bg-warning-tint/40 text-warning-text',
   },
   past: {
     label: 'مضى',
@@ -85,10 +85,7 @@ export function AvailabilityCalendar({
       aria-labelledby="hall-calendar-title"
       className="border-gold/40 bg-surface shadow-card rounded-card border p-3 sm:p-card"
     >
-      <h2
-        id="hall-calendar-title"
-        className="text-emerald-dark text-3xl font-bold"
-      >
+      <h2 id="hall-calendar-title" className="text-midnight text-3xl font-bold">
         تقويم التوافر
       </h2>
       <div className="mt-4 flex items-center justify-between gap-2">
@@ -101,7 +98,7 @@ export function AvailabilityCalendar({
         >
           <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
         </Button>
-        <p role="status" className="text-emerald-dark text-center font-bold">
+        <p role="status" className="text-midnight text-center font-bold">
           {monthFormat.format(first)}
         </p>
         <Button
@@ -143,7 +140,11 @@ export function AvailabilityCalendar({
                 const entry =
                   state.status === 'ready' ? state.data[key] : undefined;
                 const status =
-                  key < today ? 'past' : (entry?.status ?? 'unknown');
+                  entry?.status === 'booked'
+                    ? 'booked'
+                    : key < today
+                      ? 'past'
+                      : (entry?.status ?? 'unknown');
                 const style = statusStyles[status];
                 const label = `${dayFormat.format(date)}، ${style.label}`;
                 return (
@@ -155,7 +156,7 @@ export function AvailabilityCalendar({
                         aria-pressed={selectedDate === key}
                         onClick={() => onSelect(key)}
                         className={cn(
-                          'h-10 w-full rounded-lg border font-bold transition-colors hover:border-emerald-dark aria-pressed:bg-emerald-dark aria-pressed:text-ivory sm:h-12',
+                          'h-10 w-full rounded-lg border font-bold transition-colors hover:border-success-strong aria-pressed:bg-success-strong aria-pressed:text-ivory sm:h-12',
                           style.color,
                         )}
                       >
@@ -203,7 +204,7 @@ export function AvailabilityCalendar({
           </p>
         )}
         {state.status === 'loading' && (
-          <LoadingSpinner label="جارٍ تحميل التوافر" className="text-emerald" />
+          <LoadingSpinner label="جارٍ تحميل التوافر" className="text-navy" />
         )}
         {state.status === 'error' && (
           <ErrorState

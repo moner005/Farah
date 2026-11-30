@@ -2,7 +2,7 @@
 export type CheckoutSelection = { hallId: string; date: string; time: string };
 export type CheckoutContact = { name: string; email: string; phone: string };
 
-type ServiceOption = { id: string; label: string };
+type ServiceOption = { id: string; label: string; isMeal: boolean };
 type EventTime = {
   id: string;
   label: string;
@@ -27,12 +27,13 @@ export type CheckoutQuote = {
   totalSyp: number;
   depositSyp: number;
   balanceSyp: number;
+  quoteVersion: string;
 };
 
 export type CheckoutState<T> =
   | { status: 'unavailable' }
   | { status: 'loading' }
-  | { status: 'error'; retry: () => void }
+  | { status: 'error'; retry: () => void; conflict?: boolean }
   | { status: 'ready'; data: T };
 
 const dateLabel = new Intl.DateTimeFormat('ar-SY', {
@@ -66,8 +67,14 @@ export function readCheckoutSelection(
   const hallId = search.get('hallId');
   const date = search.get('date');
   const time = search.get('time');
-  return hallId?.trim() && date && formatCheckoutDate(date) && time?.trim()
-    ? { hallId, date, time }
+  return hallId &&
+    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(hallId) &&
+    date &&
+    !date.startsWith('0000-') &&
+    formatCheckoutDate(date) &&
+    time &&
+    /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)
+    ? { hallId: hallId.toLowerCase(), date, time }
     : null;
 }
 

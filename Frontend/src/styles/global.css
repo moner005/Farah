@@ -1,18 +1,26 @@
 @import 'tailwindcss';
+@import './goldShimmer.css';
 
 @theme {
-  --color-emerald-dark: #10372d;
-  --color-emerald: #174b3b;
+  --color-midnight: #101e33;
+  --color-navy: #14253d;
+  --color-navy-secondary: #1e314b;
+  --color-navy-hover: #2a405d;
   --color-gold: #b08d35;
-  --color-gold-dark: #8c6b23;
-  --color-gold-hover: #9a7728;
-  --color-gold-light: #e0c580;
+  --color-gold-dark: #7e601f;
+  --color-gold-royal: #d4af67;
+  --color-gold-champagne: #ebd39c;
   --color-ivory: #f7f5ef;
-  --color-ink: #242c28;
+  --color-ink: #202a38;
   --color-surface: #ffffff;
-  --color-muted: #58675e;
-  --color-border: #d9ddd5;
-  --color-control-border: #879489;
+  --color-muted: #526071;
+  --color-border: #d9dee6;
+  --color-control-border: #77869a;
+  --color-success: #174b3b;
+  --color-success-strong: #10372d;
+  --color-warning: #8c6b23;
+  --color-warning-text: #75571d;
+  --color-warning-tint: #e0c580;
   --color-danger: #a43232;
   --color-danger-soft: #fdf0ed;
 
@@ -28,9 +36,14 @@
   --radius-card: 1.25rem;
   --radius-dialog: 1.5rem;
 
-  --shadow-card: 0 12px 36px -22px rgb(16 55 45 / 22%);
-  --shadow-lift: 0 22px 46px -26px rgb(16 55 45 / 34%);
-  --shadow-dialog: 0 28px 90px -24px rgb(16 55 45 / 38%);
+  --shadow-card: 0 12px 36px -22px
+    color-mix(in srgb, var(--color-midnight) 22%, transparent);
+  --shadow-lift: 0 22px 46px -26px
+    color-mix(in srgb, var(--color-midnight) 34%, transparent);
+  --shadow-dialog: 0 28px 90px -24px
+    color-mix(in srgb, var(--color-midnight) 38%, transparent);
+  --drop-shadow-hero-logo: 0 1px 4px
+    color-mix(in srgb, var(--color-midnight) 75%, transparent);
 
   --ease-luxury: cubic-bezier(0.2, 0.75, 0.25, 1);
   --animate-spin-soft: spin 1s linear infinite;
@@ -86,14 +99,18 @@ h6 {
 }
 
 ::selection {
-  color: var(--color-emerald-dark);
-  background: var(--color-gold-light);
+  color: var(--color-midnight);
+  background: var(--color-gold-champagne);
 }
 
 .home-hero {
   background:
-    radial-gradient(ellipse at 50% 5%, var(--color-emerald), transparent 72%),
-    var(--color-emerald-dark);
+    radial-gradient(
+      ellipse at 50% 5%,
+      var(--color-navy-secondary),
+      transparent 72%
+    ),
+    var(--color-midnight);
 }
 
 .hero-arches::before,
@@ -106,7 +123,7 @@ h6 {
   width: min(82vw, 56rem);
   height: 115%;
   border: 1px solid
-    color-mix(in oklab, var(--color-gold-light) 29%, transparent);
+    color-mix(in oklab, var(--color-gold-champagne) 29%, transparent);
   border-radius: 50% 50% 0 0 / min(38vw, 25rem) min(38vw, 25rem) 0 0;
 }
 
@@ -119,15 +136,16 @@ h6 {
 .hero-overlay {
   background:
     radial-gradient(
-      ellipse max(24rem, 25vw) 27% at 50% 55%,
-      rgb(7 31 25 / 26%) 62%,
+      ellipse max(27rem, 32vw) 32% at 50% 55%,
+      color-mix(in srgb, var(--color-midnight) 32%, transparent) 62%,
       transparent
     ),
     linear-gradient(
       180deg,
-      rgb(7 31 25 / 52.5%),
-      rgb(10 40 32 / 52.5%) 49%,
-      rgb(7 31 25 / 58.8%)
+      color-mix(in srgb, var(--color-midnight) 70%, transparent),
+      color-mix(in srgb, var(--color-midnight) 54%, transparent) 25%,
+      color-mix(in srgb, var(--color-navy) 54%, transparent) 49%,
+      color-mix(in srgb, var(--color-midnight) 60%, transparent)
     );
 }
 

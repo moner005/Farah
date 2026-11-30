@@ -1,7 +1,7 @@
 .auth-aside {
   background-image: radial-gradient(
     ellipse at 100% 0%,
-    var(--color-emerald),
+    var(--color-navy),
     transparent 72%
   );
 }
@@ -15,7 +15,7 @@
   width: 94%;
   height: 105%;
   border: 1px solid
-    color-mix(in oklab, var(--color-gold-light) 30%, transparent);
+    color-mix(in oklab, var(--color-gold-champagne) 30%, transparent);
   border-radius: 50% 50% 0 0;
   content: '';
   pointer-events: none;

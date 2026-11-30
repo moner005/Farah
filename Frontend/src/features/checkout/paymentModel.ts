@@ -1,6 +1,3 @@
-import type { CheckoutContact, CheckoutQuote } from './checkoutModel';
-
-// View data and outcomes for a future verified payment adapter. These are not API schemas.
 export type ConfirmedReservation = {
   reservationId: string;
   reference: string;
@@ -17,15 +14,11 @@ export type PaymentOutcome =
       status:
         | 'failed'
         | 'cancelled'
-        | 'availability-conflict'
-        | 'quote-changed'
+        | 'conflict'
+        | 'unavailable'
+        | 'invalid'
+        | 'storage-error'
         | 'unresolved';
     };
 
 export type PaymentState = { status: 'idle' | 'processing' } | PaymentOutcome;
-
-export type SubmitPayment = (input: {
-  method: 'sham-cash';
-  quote: CheckoutQuote;
-  contact: CheckoutContact;
-}) => Promise<PaymentOutcome>;

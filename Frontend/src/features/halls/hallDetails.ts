@@ -2,7 +2,7 @@
 export type LoadState<T> =
   | { status: 'unavailable' }
   | { status: 'loading' }
-  | { status: 'error'; retry: () => void }
+  | { status: 'error'; retry: () => void; error?: unknown }
   | { status: 'ready'; data: T };
 
 export type StartTime = { id: string; label: string };
@@ -22,6 +22,7 @@ export type HallDetails = {
   capacity: number;
   basePriceSyp: number;
   photos: readonly { url: string; alt: string }[];
+  startTimes: readonly StartTime[];
   services: readonly { id: string; name: string; priceSyp: number }[];
 };
 
@@ -37,6 +38,17 @@ const venueDate = new Intl.DateTimeFormat('sv-SE', {
 
 export function dateInLatakia() {
   return venueDate.format();
+}
+
+const venueTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Damascus',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+export function timeInLatakia() {
+  return venueTime.format();
 }
 
 export function civilDate(year: number, month: number, day: number) {

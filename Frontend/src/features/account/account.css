@@ -1,7 +1,7 @@
 .account-banner {
   background-image: radial-gradient(
     ellipse at 10% 20%,
-    var(--color-emerald),
+    var(--color-navy),
     transparent 72%
   );
 }
@@ -19,7 +19,7 @@
   width: min(56%, 30rem);
   height: 153%;
   border: 1px solid
-    color-mix(in oklab, var(--color-gold-light) 37%, transparent);
+    color-mix(in oklab, var(--color-gold-champagne) 37%, transparent);
   border-radius: 50% 50% 0 0;
   content: '';
   pointer-events: none;

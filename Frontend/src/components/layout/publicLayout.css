@@ -6,14 +6,47 @@
   background-image:
     radial-gradient(
       ellipse at 95% 0%,
-      color-mix(in oklab, var(--color-gold-light) 22%, transparent),
+      color-mix(in oklab, var(--color-gold-champagne) 22%, transparent),
       transparent 42%
     ),
     radial-gradient(
       ellipse at 4% 80%,
-      color-mix(in oklab, var(--color-emerald) 6%, transparent),
+      color-mix(in oklab, var(--color-navy) 6%, transparent),
       transparent 45%
     );
+}
+
+.page-canvas:has(> .route-thread-background > canvas) {
+  isolation: isolate;
+}
+
+.route-thread-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.golden-thread-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.golden-cursor-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .golden-thread-canvas {
+    display: none;
+  }
 }
 
 .public-nav-link[aria-current='page']::after {
@@ -39,7 +72,7 @@
 .route-notice {
   background-image: radial-gradient(
     ellipse at 5% 0%,
-    color-mix(in oklab, var(--color-gold-light) 27%, transparent),
+    color-mix(in oklab, var(--color-gold-champagne) 27%, transparent),
     transparent 56%
   );
 }

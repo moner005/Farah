@@ -112,7 +112,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
       aria-labelledby="auth-title"
       className="auth-layout border-gold/35 bg-surface shadow-lift mx-auto grid max-w-6xl overflow-hidden rounded-dialog border lg:grid-cols-[0.88fr_1.12fr]"
     >
-      <header className="auth-aside bg-emerald-dark text-ivory relative isolate overflow-hidden px-card py-9 sm:px-10 sm:py-12 lg:flex lg:flex-col lg:justify-center lg:py-20">
+      <header className="auth-aside bg-midnight text-ivory relative isolate overflow-hidden px-card py-9 sm:px-10 sm:py-12 lg:flex lg:flex-col lg:justify-center lg:py-20">
         <div className="auth-wordmark mb-6">
           <BrandLogo placement="auth" />
         </div>
@@ -133,7 +133,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           <div className="flex min-h-44 items-center justify-center">
             <LoadingSpinner
               label="جارٍ التحقق من الجلسة"
-              className="text-emerald"
+              className="text-navy"
             />
           </div>
         ) : (
@@ -209,7 +209,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               <Link
                 to={registration ? '/login' : '/register'}
                 state={location.state}
-                className="text-emerald inline-flex min-h-11 items-center gap-1.5 font-bold underline-offset-4 hover:underline"
+                className="text-navy inline-flex min-h-11 items-center gap-1.5 font-bold underline-offset-4 hover:underline"
               >
                 {registration ? 'سجّل الدخول' : 'أنشئ حساباً'}
                 <ArrowLeft aria-hidden="true" className="size-4" />

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ApiError, apiClient } from '@/api/client';
 import type { Account, ProfileUpdate } from '@/api/authContract';
 import { ProfileView, type ProfileState } from '@/features/account/ProfileView';
+import { ApplicationStatus } from '@/features/account/AccountSections';
+import { useOwnerApplication } from '@/features/account/useOwnerApplication';
 import { useAuth } from '@/features/auth/session';
 
 type Props = { accessToken: string; userId: string };
@@ -13,9 +15,12 @@ function verifyAccount(account: Account, userId: string) {
 }
 
 function VerifiedProfile({ accessToken, userId }: Props) {
-  const { logout, syncAccount } = useAuth();
+  const { session, logout, syncAccount } = useAuth();
   const [state, setState] = useState<ProfileState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const application = useOwnerApplication(state.status !== 'loading');
+  const role =
+    session.status === 'authenticated' ? session.user.role : undefined;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,7 +69,22 @@ function VerifiedProfile({ accessToken, userId }: Props) {
     }
   }
 
-  return <ProfileView state={state} save={save} />;
+  return (
+    <ProfileView
+      state={state}
+      save={save}
+      role={role}
+      application={
+        role !== 'SITE_OWNER' && (
+          <ApplicationStatus
+            state={application.state}
+            refresh={application.refresh}
+            showApplyLink
+          />
+        )
+      }
+    />
+  );
 }
 
 export function ProfilePage() {

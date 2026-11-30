@@ -1,5 +1,6 @@
 import { ArrowLeft, ImageOff } from 'lucide-react';
 import { Link } from 'react-router';
+import { RoyalDivider } from '@/components/ui/RoyalDivider';
 import {
   Container,
   ErrorState,
@@ -7,6 +8,9 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { HallCard, type HallCardProps } from './HallCard';
+import { hallsApi } from '@/api/halls';
+import { hallCardProps } from './hallPresentation';
+import { useHallResource } from './useHallResource';
 
 type FeaturedHallsState =
   | { status: 'unavailable' }
@@ -31,7 +35,7 @@ function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
       return (
         <div>
           <LoadingSpinner
-            className="text-emerald mb-4"
+            className="text-navy mb-4"
             label="جارٍ تحميل القاعات"
           />
           <div
@@ -52,7 +56,7 @@ function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
             <button
               type="button"
               onClick={state.retry}
-              className="text-emerald min-h-11 px-3 font-bold underline underline-offset-4"
+              className="text-navy min-h-11 px-3 font-bold underline underline-offset-4"
             >
               إعادة المحاولة
             </button>
@@ -72,7 +76,21 @@ function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
   }
 }
 
-export function FeaturedHalls({ state }: { state: FeaturedHallsState }) {
+function loadPublished(signal: AbortSignal) {
+  return hallsApi.list('', signal);
+}
+
+export function FeaturedHalls() {
+  const resource = useHallResource('', loadPublished);
+  const state: FeaturedHallsState =
+    resource.status === 'ready'
+      ? {
+          status: 'ready',
+          halls: resource.data
+            .slice(0, 3)
+            .map((hall) => ({ id: hall.id, ...hallCardProps(hall) })),
+        }
+      : resource;
   return (
     <section
       className="home-featured bg-ivory relative isolate overflow-clip py-section"
@@ -85,17 +103,17 @@ export function FeaturedHalls({ state }: { state: FeaturedHallsState }) {
           className="border-gold/40 mb-6 flex flex-col items-start justify-between gap-5 border-b pb-6 sm:flex-row sm:items-end sm:pb-8"
         >
           <div>
-            <div aria-hidden="true" className="home-ornament mb-5" />
+            <RoyalDivider className="mb-5" />
             <h2
               id="featured-halls-title"
-              className="text-emerald-dark text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
+              className="text-midnight text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
             >
               قاعات تليق بفرحتك
             </h2>
           </div>
           <Link
             to="/halls"
-            className="home-cta text-emerald border-emerald/60 hover:bg-emerald hover:text-ivory focus-visible:outline-gold-dark inline-flex min-h-11 shrink-0 items-center gap-3 rounded-control border px-5 font-bold"
+            className="home-cta text-navy border-navy/60 hover:bg-navy hover:text-ivory focus-visible:outline-gold-dark inline-flex min-h-11 shrink-0 items-center gap-3 rounded-control border px-5 font-bold"
           >
             عرض جميع القاعات
             <ArrowLeft aria-hidden="true" className="size-4" />

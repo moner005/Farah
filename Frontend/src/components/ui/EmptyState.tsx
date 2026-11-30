@@ -24,10 +24,10 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="bg-ivory text-emerald mx-auto mb-5 flex size-14 items-center justify-center rounded-full">
+      <div className="bg-ivory text-navy mx-auto mb-5 flex size-14 items-center justify-center rounded-full">
         {icon ?? <Inbox aria-hidden="true" className="size-6" />}
       </div>
-      <h3 className="text-emerald-dark text-2xl font-bold">{title}</h3>
+      <h3 className="text-midnight text-2xl font-bold">{title}</h3>
       {description && (
         <p className="text-muted mx-auto mt-3 max-w-md leading-7">
           {description}

@@ -1,0 +1,61 @@
+.gold-shimmer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition-property:
+    background-color, color, border-color, box-shadow, translate, scale;
+}
+
+.gold-shimmer:not(:disabled, [aria-disabled='true']):focus-visible {
+  box-shadow: 0 0 18px color-mix(in oklab, var(--color-gold) 32%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gold-shimmer:not(:disabled, [aria-disabled='true']):hover {
+    box-shadow: 0 6px 22px -7px
+      color-mix(in oklab, var(--color-gold) 64%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gold-shimmer::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      112deg,
+      transparent 22%,
+      color-mix(in oklab, var(--color-gold-royal) 26%, transparent) 42%,
+      color-mix(in oklab, var(--color-gold-champagne) 45%, transparent) 49%,
+      color-mix(in oklab, var(--color-ivory) 33%, transparent) 52%,
+      transparent 75%
+    );
+    pointer-events: none;
+    content: '';
+    translate: 105% 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gold-shimmer:not(:disabled, [aria-disabled='true']):hover::after {
+      animation: gold-champagne-sweep 950ms var(--ease-luxury) both;
+    }
+  }
+
+  .gold-shimmer:not(:disabled, [aria-disabled='true']):focus-visible::after {
+    animation: gold-champagne-sweep 950ms var(--ease-luxury) both;
+  }
+
+  .gold-shimmer:not(:disabled, [aria-disabled='true']):active {
+    scale: 0.98;
+    transition-duration: var(--motion-fast);
+  }
+
+  @keyframes gold-champagne-sweep {
+    from {
+      translate: 105% 0;
+    }
+    to {
+      translate: -105% 0;
+    }
+  }
+}
