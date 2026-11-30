@@ -38,10 +38,13 @@ type Props = {
 export function HallDetailsView({ hallId, details }: Props) {
   const today = dateInLatakia();
   const [search, setSearch] = useSearchParams();
-  const [selectedTime, setSelectedTime] = useState(() => search.get('time'));
-  const [month, setMonth] = useState(() =>
-    initialMonth(today, search.get('date')),
+  const requestedDate = search.get('date');
+  const [browsedMonth, setBrowsedMonth] = useState(() =>
+    initialMonth(today, requestedDate),
   );
+  const month = requestedDate
+    ? initialMonth(today, requestedDate)
+    : browsedMonth;
   const { session } = useAuth();
   const hall = details.status === 'ready' ? details.data : null;
   const loadDays = useCallback(
@@ -71,7 +74,6 @@ export function HallDetailsView({ hallId, details }: Props) {
           ),
         }
       : availability;
-  const requestedDate = search.get('date');
   const day =
     requestedDate &&
     requestedDate >= today &&
@@ -81,7 +83,7 @@ export function HallDetailsView({ hallId, details }: Props) {
       : undefined;
   const date = day?.status === 'available' ? requestedDate : null;
   const times = day?.status === 'available' ? day.times : [];
-  const time = times.find((slot) => slot.id === selectedTime);
+  const time = times.find((slot) => slot.id === search.get('time'));
   const canProceed =
     session.status === 'anonymous' || session.status === 'authenticated';
   const bookingTo =
@@ -93,7 +95,6 @@ export function HallDetailsView({ hallId, details }: Props) {
       : null;
 
   function select(date: string | null, time?: string) {
-    setSelectedTime(time ?? null);
     const next = new URLSearchParams(search);
     if (date) next.set('date', date);
     else next.delete('date');
@@ -103,7 +104,7 @@ export function HallDetailsView({ hallId, details }: Props) {
   }
 
   function changeMonth(next: string) {
-    setMonth(next);
+    setBrowsedMonth(next);
     if (search.has('date') || search.has('time')) select(null);
   }
 
