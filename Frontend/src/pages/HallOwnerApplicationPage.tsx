@@ -1,6 +1,7 @@
 import { ArrowLeft, CalendarDays, Images, LayoutDashboard } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { requestJson } from '@/api/transport';
 import { Button, Card, Input } from '@/components/ui';
 import {
   AccountBanner,
@@ -30,8 +31,81 @@ const benefits = [
 export function HallOwnerApplicationPage() {
   const { session } = useAuth();
   const account = session.status === 'authenticated' ? session.user : null;
+  const token = session.status === 'authenticated' ? session.accessToken : '';
+  const [application, setApplication] = useState<{
+    status: string;
+    reason: string | null;
+  } | null>(null);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
   const loading = session.status === 'loading';
   const headingLogo = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    requestJson(
+      'hall-owner/applications/me',
+      (value) => {
+        if (!value || typeof value !== 'object' || !('application' in value))
+          return;
+        const app = value.application;
+        if (app === null) return { application: null };
+        if (
+          !app ||
+          typeof app !== 'object' ||
+          !('status' in app) ||
+          typeof app.status !== 'string' ||
+          !('reason' in app) ||
+          !(typeof app.reason === 'string' || app.reason === null)
+        )
+          return;
+        return { application: { status: app.status, reason: app.reason } };
+      },
+      { accessToken: token, signal: controller.signal },
+    )
+      .then((result) => setApplication(result.application))
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      });
+    return () => controller.abort();
+  }, [token]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setError(false);
+    try {
+      const result = await requestJson(
+        'hall-owner/applications',
+        (value) => {
+          if (
+            !value ||
+            typeof value !== 'object' ||
+            !('status' in value) ||
+            typeof value.status !== 'string'
+          )
+            return;
+          return { status: value.status, reason: null };
+        },
+        {
+          method: 'POST',
+          accessToken: token,
+          body: {
+            hallName: form.get('hallName'),
+            location: form.get('location'),
+            contactPhone: form.get('phone'),
+          },
+        },
+      );
+      setApplication(result);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     const logo = headingLogo.current;
@@ -115,7 +189,9 @@ export function HallOwnerApplicationPage() {
               id="owner-application-availability"
               className="bg-ivory text-muted border-gold/30 mt-4 rounded-control border px-4 py-3 text-sm leading-6"
             >
-              إرسال طلبات الانضمام غير متاح حالياً.
+              {error
+                ? 'تعذّر معالجة الطلب. يرجى المحاولة مرة أخرى.'
+                : 'أدخل بيانات القاعة لإرسال طلب الانضمام.'}
             </p>
             {loading && (
               <p role="status" className="text-muted mt-4">
@@ -143,12 +219,12 @@ export function HallOwnerApplicationPage() {
             )}
             <form
               key={account?.id ?? 'guest'}
-              onSubmit={(event) => event.preventDefault()}
+              onSubmit={submit}
               aria-describedby="owner-application-availability"
               className="mt-5 space-y-5"
             >
               <fieldset
-                disabled={!account}
+                disabled={!account || busy || Boolean(application)}
                 className="grid min-w-0 gap-5 sm:grid-cols-2"
               >
                 <legend className="sr-only">بيانات طلب الانضمام</legend>
@@ -186,7 +262,7 @@ export function HallOwnerApplicationPage() {
                 type="submit"
                 variant="gold"
                 size="lg"
-                disabled
+                disabled={!account || busy || Boolean(application)}
                 className="w-full sm:w-auto"
               >
                 إرسال طلب الانضمام
@@ -194,7 +270,21 @@ export function HallOwnerApplicationPage() {
             </form>
           </Card>
         </section>
-        <ApplicationStatus />
+        <ApplicationStatus
+          application={
+            application
+              ? {
+                  label:
+                    application.status === 'APPROVED'
+                      ? 'مقبول'
+                      : application.status === 'REJECTED'
+                        ? 'مرفوض'
+                        : 'قيد المراجعة',
+                  rejectionReason: application.reason ?? undefined,
+                }
+              : undefined
+          }
+        />
       </div>
     </div>
   );

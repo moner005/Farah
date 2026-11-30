@@ -65,9 +65,7 @@ export function ApplicationStatus({
             )}
           </dl>
         ) : (
-          <p className="text-muted mt-3 leading-7">
-            متابعة حالة الطلب غير متاحة حالياً.
-          </p>
+          <p className="text-muted mt-3 leading-7">لم يُقدَّم طلب بعد.</p>
         )}
       </section>
     </Card>

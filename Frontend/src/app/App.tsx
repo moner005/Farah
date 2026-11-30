@@ -2,6 +2,8 @@ import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { OwnerDashboard } from '@/features/dashboard/OwnerDashboard';
+import { SiteDashboard } from '@/features/dashboard/SiteDashboard';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { HallDetailsPage } from '@/pages/HallDetailsPage';
 import { HallOwnerApplicationPage } from '@/pages/HallOwnerApplicationPage';
@@ -15,7 +17,6 @@ import {
   ForbiddenPage,
   HallsPage,
   NotFoundPage,
-  PlaceholderPage,
   RouteErrorPage,
 } from '@/pages/RoutePages';
 import { RequireAccess } from './RequireAccess';
@@ -67,9 +68,7 @@ const router = createBrowserRouter([
             children: [
               {
                 path: `${dashboardRoutes.HALL_OWNER.path}/*`,
-                element: (
-                  <PlaceholderPage title={dashboardRoutes.HALL_OWNER.label} />
-                ),
+                Component: OwnerDashboard,
               },
             ],
           },
@@ -78,9 +77,7 @@ const router = createBrowserRouter([
             children: [
               {
                 path: `${dashboardRoutes.SITE_OWNER.path}/*`,
-                element: (
-                  <PlaceholderPage title={dashboardRoutes.SITE_OWNER.label} />
-                ),
+                Component: SiteDashboard,
               },
             ],
           },

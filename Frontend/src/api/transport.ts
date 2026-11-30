@@ -72,6 +72,7 @@ function endpointUrl(path: string): URL {
 type RequestOptions = {
   signal?: AbortSignal;
   accessToken?: string;
+  idempotencyKey?: string;
   searchParams?: URLSearchParams;
 } & (
   | { method?: 'GET'; body?: never }
@@ -81,7 +82,14 @@ type RequestOptions = {
 export async function requestJson<T>(
   path: string,
   decode: (body: unknown) => T | undefined,
-  { signal, body, accessToken, searchParams, method = 'GET' }: RequestOptions,
+  {
+    signal,
+    body,
+    accessToken,
+    idempotencyKey,
+    searchParams,
+    method = 'GET',
+  }: RequestOptions,
 ): Promise<T> {
   const url = endpointUrl(path);
   if (searchParams) url.search = searchParams.toString();
@@ -89,6 +97,7 @@ export async function requestJson<T>(
     const headers = new Headers({ Accept: 'application/json' });
     if (body) headers.set('Content-Type', 'application/json');
     if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+    if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
     const response = await fetch(url, {
       method,
       body: body ? JSON.stringify(body) : undefined,

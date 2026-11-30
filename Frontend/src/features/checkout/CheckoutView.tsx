@@ -85,13 +85,13 @@ export function CheckoutView({
     blockedQuote !== null && (!quote || blockedQuote === quote);
   const displayQuote = needsReview ? null : quote;
   const processing = payment.status === 'processing';
+  const editingLocked = processing || payment.status === 'unresolved';
   const canPay = Boolean(
     quote &&
     submitPayment &&
     selectedPayment &&
     !needsReview &&
     !processing &&
-    payment.status !== 'unresolved' &&
     draft.name.trim() &&
     draft.email.trim() &&
     draft.phone.trim(),
@@ -256,7 +256,7 @@ export function CheckoutView({
                   <>
                     <Select
                       label="وقت بدء المناسبة"
-                      disabled={processing}
+                      disabled={editingLocked}
                       value={time?.id ?? ''}
                       onChange={(e) =>
                         changeOptions(e.currentTarget.value, validServices)
@@ -275,7 +275,7 @@ export function CheckoutView({
                     </Select>
                     {time && (
                       <fieldset
-                        disabled={processing}
+                        disabled={editingLocked}
                         className="mt-5 space-y-2"
                       >
                         <legend className="text-emerald-dark mb-2 font-bold">
@@ -357,7 +357,7 @@ export function CheckoutView({
                 </h2>
               </div>
               <fieldset
-                disabled={processing}
+                disabled={editingLocked}
                 className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2"
               >
                 <div className="sm:col-span-2">

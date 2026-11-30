@@ -21,6 +21,7 @@ export type QuoteSelection = CheckoutSelection & {
 };
 
 export type CheckoutQuote = {
+  quoteVersion: string;
   selection: QuoteSelection;
   basePriceSyp: number;
   extras: readonly { id: string; label: string; priceSyp: number }[];
