@@ -1,0 +1,123 @@
+.booking-celebration {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .booking-celebration {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+    animation: booking-celebration-fade linear both;
+  }
+
+  .booking-celebration svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-gold-champagne);
+    stroke-width: 1.25px;
+  }
+
+  .booking-celebration path {
+    stroke-dasharray: 1.04;
+    stroke-linecap: round;
+    stroke-opacity: 0.52;
+    vector-effect: non-scaling-stroke;
+    animation: booking-ribbon-draw 1350ms var(--ease-luxury) both;
+  }
+
+  .booking-celebration path + path {
+    stroke: var(--color-gold-royal);
+    animation-delay: 140ms;
+  }
+
+  .booking-celebration-piece {
+    position: absolute;
+    width: 3px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--color-gold-champagne);
+    animation: booking-confetti-drift 1530ms var(--ease-luxury) both;
+  }
+
+  .booking-celebration-piece:nth-of-type(3n) {
+    height: 3px;
+    background: var(--color-gold);
+  }
+
+  .booking-confirmation-icon {
+    animation: booking-icon-arrive 840ms var(--ease-luxury) both;
+  }
+
+  .booking-reference-value {
+    display: inline-block;
+    max-inline-size: 100%;
+    animation: booking-reference-arrive 840ms var(--ease-luxury) 180ms both;
+  }
+
+  @keyframes booking-celebration-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    16%,
+    57% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes booking-ribbon-draw {
+    from {
+      stroke-dashoffset: 1.04;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes booking-confetti-drift {
+    from {
+      opacity: 0;
+      transform: scale(0.72) rotate(-20deg);
+    }
+    24% {
+      opacity: 0.8;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--piece-x), var(--piece-y))
+        rotate(var(--piece-spin)) scale(0.94);
+    }
+  }
+
+  @keyframes booking-icon-arrive {
+    from {
+      opacity: 0.65;
+      transform: scale(0.8) rotate(-14deg);
+    }
+    58% {
+      transform: scale(1.12) rotate(3deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(0);
+    }
+  }
+
+  @keyframes booking-reference-arrive {
+    from {
+      opacity: 0.72;
+      text-shadow: 0 0 11px var(--color-gold);
+      translate: 0 0.3rem;
+    }
+    to {
+      opacity: 1;
+      text-shadow: none;
+      translate: 0 0;
+    }
+  }
+}

@@ -1,13 +1,16 @@
-.reservation-banner {
+.reservation-banner,
+.reservation-cover {
   background-image: radial-gradient(
     ellipse at 8% 24%,
-    var(--color-emerald),
+    var(--color-navy),
     transparent 70%
   );
 }
 
 .reservation-banner::before,
-.reservation-banner::after {
+.reservation-banner::after,
+.reservation-cover::before,
+.reservation-cover::after {
   position: absolute;
   inset-block-start: 12%;
   inset-inline-end: -4%;
@@ -15,7 +18,7 @@
   width: min(52%, 30rem);
   height: 150%;
   border: 1px solid
-    color-mix(in oklab, var(--color-gold-light) 37%, transparent);
+    color-mix(in oklab, var(--color-gold-champagne) 37%, transparent);
   border-radius: 50% 50% 0 0;
   content: '';
 }
@@ -24,6 +27,18 @@
   inset-block-start: 19%;
   inset-inline-end: -6%;
   opacity: 0.65;
+}
+
+.reservation-cover {
+  isolation: isolate;
+}
+
+.reservation-cover::before {
+  inset-inline-end: 62%;
+}
+
+.reservation-cover::after {
+  inset-inline-end: -8%;
 }
 
 .reservation-lines > div {

@@ -6,6 +6,7 @@ import { OwnerDashboard } from '@/features/dashboard/OwnerDashboard';
 import { SiteDashboard } from '@/features/dashboard/SiteDashboard';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { HallDetailsPage } from '@/pages/HallDetailsPage';
+import { HallsPage } from '@/pages/HallsPage';
 import { HallOwnerApplicationPage } from '@/pages/HallOwnerApplicationPage';
 import { Home } from '@/pages/Home';
 import { ProfilePage } from '@/pages/ProfilePage';
@@ -15,7 +16,6 @@ import {
 } from '@/pages/ReservationsPages';
 import {
   ForbiddenPage,
-  HallsPage,
   NotFoundPage,
   RouteErrorPage,
 } from '@/pages/RoutePages';
@@ -53,6 +53,11 @@ const router = createBrowserRouter([
                 path: 'checkout',
                 Component: CheckoutPage,
               },
+            ],
+          },
+          {
+            element: <RequireAccess role="CUSTOMER" />,
+            children: [
               {
                 path: 'reservations',
                 Component: ReservationsPage,

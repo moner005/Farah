@@ -2,12 +2,13 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '@/utils/cn';
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
-  variant?: 'emerald' | 'gold' | 'neutral' | 'danger';
+  variant?: 'success' | 'gold' | 'warning' | 'neutral' | 'danger';
 };
 
 const variants = {
-  emerald: 'bg-emerald/10 text-emerald-dark ring-emerald/15',
-  gold: 'bg-gold-light/35 text-gold-dark ring-gold-dark/20',
+  success: 'bg-success/10 text-success-strong ring-success/15',
+  gold: 'bg-gold-champagne/35 text-gold-dark ring-gold-dark/20',
+  warning: 'bg-warning-tint/35 text-warning-text ring-warning/20',
   neutral: 'bg-ivory text-ink ring-border',
   danger: 'bg-danger-soft text-danger ring-danger/15',
 };

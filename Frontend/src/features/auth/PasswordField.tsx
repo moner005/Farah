@@ -60,7 +60,7 @@ export function PasswordField({
             aria-controls={id}
             aria-label={visible ? `إخفاء ${label}` : `إظهار ${label}`}
             onClick={() => setVisible(!visible)}
-            className="text-emerald hover:bg-ivory absolute inset-e-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control transition-colors"
+            className="text-navy hover:bg-ivory absolute inset-e-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control transition-colors"
           >
             {visible ? (
               <EyeOff aria-hidden="true" className="size-5" />
@@ -78,7 +78,7 @@ export function PasswordField({
                 key={label}
                 className={cn(
                   'bg-border h-1 rounded-full transition-colors',
-                  index < score && (score < 3 ? 'bg-gold-dark' : 'bg-emerald'),
+                  index < score && (score < 3 ? 'bg-warning' : 'bg-success'),
                 )}
               />
             ))}

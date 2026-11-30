@@ -1,7 +1,7 @@
 .home-featured {
   background-image: radial-gradient(
     ellipse at 5% 0%,
-    color-mix(in oklab, var(--color-gold-light) 20%, transparent),
+    color-mix(in oklab, var(--color-gold-champagne) 20%, transparent),
     transparent 55%
   );
 }
@@ -21,36 +21,12 @@
       color-mix(in oklab, var(--color-gold) 15%, transparent);
 }
 
-.home-ornament {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--color-gold);
-}
-
-.home-ornament::before,
-.home-ornament::after {
-  content: '';
-  background: currentColor;
-}
-
-.home-ornament::before {
-  width: 2.8rem;
-  height: 1px;
-}
-
-.home-ornament::after {
-  width: 0.4rem;
-  height: 0.4rem;
-  rotate: 45deg;
-}
-
 .home-journey {
   border-block: 1px solid
     color-mix(in oklab, var(--color-gold) 70%, transparent);
   background-image: radial-gradient(
     ellipse at 18% 20%,
-    var(--color-emerald),
+    var(--color-navy),
     transparent 70%
   );
 }
@@ -63,12 +39,12 @@
     repeating-linear-gradient(
       45deg,
       transparent 0 31px,
-      var(--color-gold-light) 31px 32px
+      var(--color-gold-champagne) 31px 32px
     ),
     repeating-linear-gradient(
       -45deg,
       transparent 0 31px,
-      var(--color-gold-light) 31px 32px
+      var(--color-gold-champagne) 31px 32px
     );
   mask-image: radial-gradient(ellipse at 20% 40%, black, transparent 60%);
   opacity: 0.11;
@@ -77,7 +53,11 @@
 
 .home-journey-list {
   --step-size: 3.75rem;
-  --step-line: color-mix(in oklab, var(--color-gold-light) 66%, transparent);
+  --step-line: color-mix(
+    in oklab,
+    var(--color-gold-champagne) 66%,
+    transparent
+  );
 }
 
 .home-step {
@@ -103,10 +83,10 @@
   width: var(--step-size);
   height: var(--step-size);
   border: 1px solid var(--step-line);
-  color: var(--color-gold-light);
-  background: var(--color-emerald-dark);
+  color: var(--color-gold-champagne);
+  background: var(--color-midnight);
   box-shadow: inset 0 0 0 4px
-    color-mix(in oklab, var(--color-gold-light) 10%, transparent);
+    color-mix(in oklab, var(--color-gold-champagne) 10%, transparent);
 }
 
 .home-step-number {
@@ -115,23 +95,23 @@
   width: 1.45rem;
   height: 1.45rem;
   padding-block-start: 0.12rem;
-  border: 1px solid var(--color-emerald-dark);
-  color: var(--color-emerald-dark);
-  background: var(--color-gold-light);
+  border: 1px solid var(--color-midnight);
+  color: var(--color-midnight);
+  background: var(--color-gold-champagne);
   line-height: 1;
 }
 
 .home-owner-panel {
   background-image: radial-gradient(
     ellipse at 8% 48%,
-    var(--color-emerald),
+    var(--color-navy),
     transparent 68%
   );
   box-shadow:
     var(--shadow-lift),
-    inset 0 0 0 6px var(--color-emerald-dark),
+    inset 0 0 0 6px var(--color-midnight),
     inset 0 0 0 7px
-      color-mix(in oklab, var(--color-gold-light) 21%, transparent);
+      color-mix(in oklab, var(--color-gold-champagne) 21%, transparent);
 }
 
 .home-owner-arch::before,
@@ -142,7 +122,7 @@
   width: clamp(14rem, 33vw, 32rem);
   height: 145%;
   border: 1px solid
-    color-mix(in oklab, var(--color-gold-light) 25%, transparent);
+    color-mix(in oklab, var(--color-gold-champagne) 25%, transparent);
   border-radius: 50% 50% 0 0;
   content: '';
 }
@@ -153,7 +133,7 @@
   opacity: 0.65;
 }
 
-.home-cta {
+.home-cta:not(.gold-shimmer) {
   transition:
     background-color var(--motion-base),
     color var(--motion-base),
@@ -219,14 +199,9 @@
       calc(var(--home-delay, 0ms) + 90ms) both;
   }
 
-  .home-step[data-entered]:not(:last-child)::before,
-  [data-entered] .home-ornament::before {
+  .home-step[data-entered]:not(:last-child)::before {
     animation: home-draw-line 1000ms var(--ease-luxury) var(--home-delay, 0ms)
       both;
-  }
-
-  .home-ornament::before {
-    transform-origin: right center;
   }
 
   [data-reveal='stagger'][data-entered] .hall-card-photo img {

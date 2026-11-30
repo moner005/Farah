@@ -11,8 +11,8 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
 
   if (!active) {
     return (
-      <div className="border-gold/45 bg-emerald-dark text-ivory grid min-h-44 place-content-center justify-items-center gap-3 rounded-card border px-4 text-center">
-        <Camera aria-hidden="true" className="text-gold-light size-7" />
+      <div className="border-gold/45 bg-midnight text-ivory grid min-h-44 place-content-center justify-items-center gap-3 rounded-card border px-4 text-center">
+        <Camera aria-hidden="true" className="text-gold-champagne size-7" />
         <p>لا توجد صور متاحة لهذه القاعة.</p>
       </div>
     );
@@ -28,7 +28,7 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
         type="button"
         aria-label="عرض الصورة بملء الشاشة"
         onClick={() => setOpen(true)}
-        className="group bg-emerald-dark relative block aspect-[16/10] w-full overflow-hidden rounded-card sm:aspect-[16/8]"
+        className="group bg-midnight relative block aspect-[16/10] w-full overflow-hidden rounded-card sm:aspect-[16/8]"
       >
         <img
           key={active.url}
@@ -36,7 +36,7 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
           alt={active.alt}
           className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
         />
-        <span className="bg-emerald-dark text-ivory absolute inset-e-4 bottom-4 grid size-11 place-items-center rounded-full">
+        <span className="bg-midnight text-ivory absolute inset-e-4 bottom-4 grid size-11 place-items-center rounded-full">
           <Maximize2 aria-hidden="true" className="size-5" />
         </span>
       </button>
@@ -82,7 +82,7 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
             <img
               src={active.url}
               alt={active.alt}
-              className="bg-emerald-dark h-[calc(100dvh-12rem)] min-h-32 w-full rounded-card object-contain"
+              className="bg-midnight h-[calc(100dvh-12rem)] min-h-32 w-full rounded-card object-contain"
             />
             {photos.length > 1 && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

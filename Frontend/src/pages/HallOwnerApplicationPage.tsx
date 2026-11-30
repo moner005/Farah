@@ -1,12 +1,13 @@
 import { ArrowLeft, CalendarDays, Images, LayoutDashboard } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
-import { requestJson } from '@/api/transport';
-import { Button, Card, Input } from '@/components/ui';
+import { Card } from '@/components/ui';
 import {
   AccountBanner,
   ApplicationStatus,
 } from '@/features/account/AccountSections';
+import { OwnerApplicationForm } from '@/features/account/OwnerApplicationForm';
+import { useOwnerApplication } from '@/features/account/useOwnerApplication';
 import { useAuth } from '@/features/auth/session';
 import '@/features/account/account.css';
 
@@ -30,82 +31,9 @@ const benefits = [
 
 export function HallOwnerApplicationPage() {
   const { session } = useAuth();
-  const account = session.status === 'authenticated' ? session.user : null;
-  const token = session.status === 'authenticated' ? session.accessToken : '';
-  const [application, setApplication] = useState<{
-    status: string;
-    reason: string | null;
-  } | null>(null);
-  const [error, setError] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const { state, refresh } = useOwnerApplication();
   const loading = session.status === 'loading';
   const headingLogo = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    if (!token) return;
-    const controller = new AbortController();
-    requestJson(
-      'hall-owner/applications/me',
-      (value) => {
-        if (!value || typeof value !== 'object' || !('application' in value))
-          return;
-        const app = value.application;
-        if (app === null) return { application: null };
-        if (
-          !app ||
-          typeof app !== 'object' ||
-          !('status' in app) ||
-          typeof app.status !== 'string' ||
-          !('reason' in app) ||
-          !(typeof app.reason === 'string' || app.reason === null)
-        )
-          return;
-        return { application: { status: app.status, reason: app.reason } };
-      },
-      { accessToken: token, signal: controller.signal },
-    )
-      .then((result) => setApplication(result.application))
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
-      });
-    return () => controller.abort();
-  }, [token]);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError(false);
-    try {
-      const result = await requestJson(
-        'hall-owner/applications',
-        (value) => {
-          if (
-            !value ||
-            typeof value !== 'object' ||
-            !('status' in value) ||
-            typeof value.status !== 'string'
-          )
-            return;
-          return { status: value.status, reason: null };
-        },
-        {
-          method: 'POST',
-          accessToken: token,
-          body: {
-            hallName: form.get('hallName'),
-            location: form.get('location'),
-            contactPhone: form.get('phone'),
-          },
-        },
-      );
-      setApplication(result);
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   useEffect(() => {
     const logo = headingLogo.current;
@@ -150,7 +78,7 @@ export function HallOwnerApplicationPage() {
       <section aria-labelledby="owner-benefits-title" className="scroll-reveal">
         <h2
           id="owner-benefits-title"
-          className="text-emerald-dark mb-4 text-3xl font-bold sm:text-4xl"
+          className="text-midnight mb-4 text-3xl font-bold sm:text-4xl"
         >
           مزايا الانضمام
         </h2>
@@ -165,7 +93,7 @@ export function HallOwnerApplicationPage() {
               }
             >
               <Icon aria-hidden="true" className="text-gold-dark mb-4 size-6" />
-              <h3 className="text-emerald-dark text-2xl font-bold">{title}</h3>
+              <h3 className="text-midnight text-2xl font-bold">{title}</h3>
               <p className="text-muted mt-2 leading-7">{description}</p>
             </li>
           ))}
@@ -181,24 +109,16 @@ export function HallOwnerApplicationPage() {
           <Card variant="elevated">
             <h2
               id="owner-application-title"
-              className="text-emerald-dark text-3xl font-bold"
+              className="text-midnight text-3xl font-bold"
             >
               طلب انضمام قاعة
             </h2>
-            <p
-              id="owner-application-availability"
-              className="bg-ivory text-muted border-gold/30 mt-4 rounded-control border px-4 py-3 text-sm leading-6"
-            >
-              {error
-                ? 'تعذّر معالجة الطلب. يرجى المحاولة مرة أخرى.'
-                : 'أدخل بيانات القاعة لإرسال طلب الانضمام.'}
-            </p>
             {loading && (
               <p role="status" className="text-muted mt-4">
                 جارٍ التحقق من جلسة الدخول…
               </p>
             )}
-            {!account && !loading && (
+            {!loading && session.status !== 'authenticated' && (
               <div className="mt-4 space-y-2">
                 <p className="text-muted">يلزم تسجيل الدخول لتقديم الطلب.</p>
                 <Link
@@ -210,81 +130,32 @@ export function HallOwnerApplicationPage() {
                       hash: '#owner-application-form',
                     },
                   }}
-                  className="text-emerald inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                  className="text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
                 >
                   سجّل الدخول{' '}
                   <ArrowLeft aria-hidden="true" className="size-4" />
                 </Link>
               </div>
             )}
-            <form
-              key={account?.id ?? 'guest'}
-              onSubmit={submit}
-              aria-describedby="owner-application-availability"
-              className="mt-5 space-y-5"
-            >
-              <fieldset
-                disabled={!account || busy || Boolean(application)}
-                className="grid min-w-0 gap-5 sm:grid-cols-2"
-              >
-                <legend className="sr-only">بيانات طلب الانضمام</legend>
-                <Input
-                  name="contactName"
-                  label="اسم جهة التواصل"
-                  autoComplete="name"
-                  defaultValue={account?.name}
-                  required
+            {session.status === 'authenticated' &&
+              (session.user.role === 'CUSTOMER' ? (
+                <OwnerApplicationForm
+                  key={session.user.id}
+                  account={session.user}
+                  accessToken={session.accessToken}
+                  state={state}
+                  refresh={refresh}
                 />
-                <Input
-                  name="phone"
-                  label="رقم الهاتف"
-                  type="tel"
-                  autoComplete="tel"
-                  dir="ltr"
-                  defaultValue={account?.phone}
-                  required
-                />
-                <div className="sm:col-span-2">
-                  <Input
-                    name="email"
-                    label="البريد الإلكتروني"
-                    type="email"
-                    autoComplete="email"
-                    dir="ltr"
-                    defaultValue={account?.email}
-                    required
-                  />
-                </div>
-                <Input name="hallName" label="اسم القاعة" required />
-                <Input name="location" label="موقع القاعة" required />
-              </fieldset>
-              <Button
-                type="submit"
-                variant="gold"
-                size="lg"
-                disabled={!account || busy || Boolean(application)}
-                className="w-full sm:w-auto"
-              >
-                إرسال طلب الانضمام
-              </Button>
-            </form>
+              ) : (
+                <p className="text-muted mt-4">
+                  {session.user.role === 'HALL_OWNER'
+                    ? 'يمكنك إدارة قاعتك من لوحة صاحب القاعة.'
+                    : 'تقديم طلب انضمام متاح لحسابات العملاء.'}
+                </p>
+              ))}
           </Card>
         </section>
-        <ApplicationStatus
-          application={
-            application
-              ? {
-                  label:
-                    application.status === 'APPROVED'
-                      ? 'مقبول'
-                      : application.status === 'REJECTED'
-                        ? 'مرفوض'
-                        : 'قيد المراجعة',
-                  rejectionReason: application.reason ?? undefined,
-                }
-              : undefined
-          }
-        />
+        <ApplicationStatus state={state} refresh={refresh} />
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { matchPath } from 'react-router';
 import type { Role } from '@/api/authContract';
 
 export const dashboardRoutes = {
@@ -7,4 +8,10 @@ export const dashboardRoutes = {
 
 export function dashboardForRole(role: Role) {
   return role === 'CUSTOMER' ? undefined : dashboardRoutes[role];
+}
+
+export function isDashboardPath(pathname: string) {
+  return Object.values(dashboardRoutes).some(({ path }) =>
+    matchPath(`${path}/*`, pathname),
+  );
 }

@@ -2,6 +2,7 @@ import { ArrowLeft, CircleCheck } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui';
+import { BookingCelebration } from './BookingCelebration';
 import { formatCheckoutDate, formatSyp } from './checkoutModel';
 import type { ConfirmedReservation } from './paymentModel';
 
@@ -22,10 +23,11 @@ export function BookingConfirmation({
       className="mx-auto max-w-3xl"
     >
       <Card variant="elevated" padding="none" className="overflow-hidden">
-        <header className="checkout-payment-banner bg-emerald-dark text-ivory px-card py-9 sm:py-12">
+        <header className="checkout-payment-banner bg-midnight text-ivory relative isolate overflow-hidden px-card py-9 sm:py-12">
+          <BookingCelebration />
           <CircleCheck
             aria-hidden="true"
-            className="text-gold-light mb-4 size-9"
+            className="booking-confirmation-icon text-gold-champagne mb-4 size-9"
           />
           <h1
             ref={title}
@@ -40,8 +42,10 @@ export function BookingConfirmation({
           <dl className="checkout-amounts divide-border divide-y [&>div]:py-3">
             <div>
               <dt>مرجع الحجز</dt>
-              <dd className="text-emerald-dark font-bold">
-                <bdi>{reservation.reference}</bdi>
+              <dd className="text-midnight font-bold">
+                <bdi className="booking-reference-value">
+                  {reservation.reference}
+                </bdi>
               </dd>
             </div>
             <div>
@@ -73,12 +77,21 @@ export function BookingConfirmation({
               </dd>
             </div>
           </dl>
-          <Link
-            to="/reservations"
-            className="bg-gold-light text-emerald-dark hover:bg-ivory mt-5 inline-flex min-h-12 items-center justify-center gap-3 rounded-control px-5 font-bold transition-colors"
-          >
-            عرض حجوزاتي <ArrowLeft aria-hidden="true" className="size-4" />
-          </Link>
+          <p className="text-muted mt-4 text-sm">لم يُخصم أي مبلغ حقيقي.</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link
+              to={`/reservations/${encodeURIComponent(reservation.reservationId)}`}
+              className="gold-shimmer bg-gold-royal text-midnight hover:bg-gold-champagne inline-flex min-h-12 items-center justify-center gap-3 rounded-control px-5 font-bold transition-colors"
+            >
+              تفاصيل الحجز <ArrowLeft aria-hidden="true" className="size-4" />
+            </Link>
+            <Link
+              to="/reservations"
+              className="text-navy inline-flex min-h-12 items-center px-3 font-bold underline-offset-4 hover:underline"
+            >
+              عرض حجوزاتي
+            </Link>
+          </div>
         </div>
       </Card>
     </section>

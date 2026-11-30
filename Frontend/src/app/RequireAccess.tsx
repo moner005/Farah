@@ -16,7 +16,7 @@ export function RequireAccess({ role }: { role?: Role }) {
           <LoadingSpinner
             size="lg"
             label="جارٍ التحقق من جلسة الدخول"
-            className="text-emerald"
+            className="text-navy"
           />
         </Card>
       );

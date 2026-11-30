@@ -61,11 +61,15 @@ export function HomePage() {
           onError={() => setVideoFailed(true)}
         />
       )}
-      <div aria-hidden="true" className="hero-overlay absolute inset-0" />
+      <div
+        id="hero-thread-background"
+        aria-hidden="true"
+        className="hero-overlay absolute inset-0"
+      />
       <Container size="wide" className="hero-content relative">
         <div
           aria-hidden="true"
-          className="text-gold-light mx-auto mb-7 flex items-center justify-center gap-3 sm:mb-9"
+          className="text-gold-champagne mx-auto mb-7 flex items-center justify-center gap-3 sm:mb-9"
         >
           <span className="h-px w-12 bg-current opacity-60" />
           <span className="size-2 rotate-45 border border-current" />
@@ -93,7 +97,7 @@ export function HomePage() {
         </p>
         <Link
           to="/halls"
-          className="bg-gold-light text-emerald-dark hover:bg-ivory mt-8 inline-flex min-h-13 items-center justify-center gap-4 rounded-control px-8 py-3 text-base leading-snug font-medium transition-colors duration-(--motion-base) focus-visible:outline-gold-light sm:mt-10 sm:text-lg"
+          className="gold-shimmer bg-gold-royal text-midnight hover:bg-gold-champagne mt-8 inline-flex min-h-13 items-center justify-center gap-4 rounded-control px-8 py-3 text-base leading-snug font-medium transition-colors duration-(--motion-base) focus-visible:outline-gold-champagne sm:mt-10 sm:text-lg"
         >
           تصفّح القاعات
           <ArrowLeft aria-hidden="true" className="size-5" />
@@ -104,7 +108,7 @@ export function HomePage() {
           type="button"
           onClick={togglePlayback}
           aria-label={playing ? 'إيقاف الفيديو مؤقتاً' : 'تشغيل الفيديو'}
-          className="border-gold-light/70 bg-emerald-dark/85 text-gold-light hover:bg-emerald-dark absolute inset-e-page bottom-6 z-10 grid size-11 place-items-center rounded-full border transition-colors focus-visible:outline-gold-light"
+          className="border-gold-champagne/70 bg-midnight/85 text-gold-champagne hover:bg-midnight absolute inset-e-page bottom-6 z-10 grid size-11 place-items-center rounded-full border transition-colors focus-visible:outline-gold-champagne"
         >
           {playing ? (
             <Pause aria-hidden="true" className="size-5" />

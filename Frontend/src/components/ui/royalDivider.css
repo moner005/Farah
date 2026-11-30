@@ -1,0 +1,61 @@
+.royal-divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.65rem;
+  inline-size: clamp(6rem, 17vw, 10rem);
+  min-block-size: 0.5rem;
+  color: var(--color-gold);
+  direction: ltr;
+}
+
+.royal-divider-light {
+  color: var(--color-gold-champagne);
+}
+
+.royal-divider::before,
+.royal-divider::after {
+  block-size: 1px;
+  background: linear-gradient(to right, transparent, currentColor);
+  transform-origin: right center;
+  content: '';
+}
+
+.royal-divider::after {
+  background: linear-gradient(to left, transparent, currentColor);
+  transform-origin: left center;
+}
+
+.royal-divider-diamond {
+  display: grid;
+  place-items: center;
+  inline-size: 0.48rem;
+  block-size: 0.48rem;
+  border: 1px solid currentColor;
+  rotate: 45deg;
+}
+
+.royal-divider-diamond::before {
+  inline-size: 2px;
+  block-size: 2px;
+  background: currentColor;
+  content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .royal-divider[data-drawn]::before,
+  .royal-divider[data-drawn]::after {
+    animation: royal-divider-draw 1050ms var(--ease-luxury) 110ms backwards;
+  }
+
+  @keyframes royal-divider-draw {
+    from {
+      opacity: 0;
+      scale: 0 1;
+    }
+    to {
+      opacity: 1;
+      scale: 1 1;
+    }
+  }
+}

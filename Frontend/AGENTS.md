@@ -20,4 +20,4 @@ These rules apply to every future task in `Frontend/`.
 
 ## Visual identity
 
-Use the Emerald & Antique Gold Luxury palette: dark emerald `#10372D`, primary emerald `#174B3B`, antique gold `#B08D35`, dark gold `#8C6B23`, gold hover `#9A7728`, light gold `#E0C580`, ivory `#F7F5EF`, white `#FFFFFF`, and text `#242C28`. Use Noto Naskh Arabic for headings and Tajawal for body and interface text. Keep shared tokens in `src/styles/global.css` and reuse the components in `src/components/ui/`.
+Use the Midnight Navy & Royal Gold palette. Dark Navy `#101E33`, Primary Navy `#14253D`, Secondary Navy `#1E314B`, Hover Navy `#2A405D`, Antique Gold `#B08D35`, Royal Gold `#D4AF67`, Champagne Gold `#EBD39C`, Ivory `#F7F5EF`, and White `#FFFFFF` define the brand. Keep light sections ivory and reserve semantic colors for success, warnings, errors, and calendar availability. Use Noto Naskh Arabic for headings, Amiri for the home hero and hall-owner application titles, and Tajawal for body and interface text. Keep shared tokens in `src/styles/global.css` and reuse the components in `src/components/ui/`.

@@ -1,4 +1,5 @@
 import { ArrowLeft, ReceiptText } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button, Card, ErrorState, LoadingSpinner } from '@/components/ui';
 import {
   formatSyp,
@@ -17,9 +18,11 @@ function Amount({ value }: { value?: number }) {
 export function BookingSummary({
   quote,
   state,
+  children,
 }: {
   quote: CheckoutQuote | null;
   state: CheckoutState<CheckoutQuote>;
+  children?: ReactNode;
 }) {
   return (
     <aside
@@ -35,7 +38,7 @@ export function BookingSummary({
           />
           <h2
             id="checkout-summary-title"
-            className="text-emerald-dark text-3xl leading-tight font-bold"
+            className="text-midnight text-3xl leading-tight font-bold"
           >
             ملخص الحجز
           </h2>
@@ -62,7 +65,7 @@ export function BookingSummary({
               <dd>{quote ? 'لا توجد خدمات مختارة' : <Amount />}</dd>
             </div>
           )}
-          <div className="border-gold/35 text-emerald-dark border-t pt-3 font-bold">
+          <div className="border-gold/35 text-midnight border-t pt-3 font-bold">
             <dt>الإجمالي</dt>
             <dd>
               <Amount value={quote?.totalSyp} />
@@ -85,28 +88,44 @@ export function BookingSummary({
           <div className="mt-4">
             <LoadingSpinner
               label="جارٍ تحديث عرض السعر"
-              className="text-emerald"
+              className="text-navy"
             />
           </div>
         )}
         {state.status === 'error' && (
           <ErrorState
             className="mt-4"
-            title="تعذّر تحميل عرض السعر"
+            title={
+              state.conflict
+                ? 'الموعد أو إحدى الخدمات غير متاحة'
+                : 'تعذّر تحميل عرض السعر'
+            }
+            description={
+              state.conflict
+                ? 'حدّث التوافر أو راجع خياراتك قبل المتابعة.'
+                : undefined
+            }
             action={
               <Button variant="outline" onClick={state.retry}>
-                إعادة المحاولة
+                {state.conflict ? 'تحديث التوافر والسعر' : 'إعادة المحاولة'}
               </Button>
             }
           />
         )}
-        <a
-          href="#checkout-payment"
-          className="text-emerald hover:bg-ivory border-gold/45 mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-3 text-center font-bold transition-colors"
-        >
-          عرض طريقة الدفع
-          <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
-        </a>
+        {children}
+        {quote ? (
+          <a
+            href="#checkout-payment"
+            className="text-navy hover:bg-ivory border-gold/45 mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-3 text-center font-bold transition-colors"
+          >
+            عرض طريقة الدفع
+            <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+          </a>
+        ) : (
+          <p className="text-muted mt-5 text-sm leading-6">
+            يلزم عرض سعر محدّث قبل المتابعة إلى الدفع.
+          </p>
+        )}
       </Card>
     </aside>
   );

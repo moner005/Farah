@@ -91,8 +91,8 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
         'sticky top-0 z-30 h-20 border-b transition-[background-color,color,border-color,box-shadow] duration-(--motion-base) ease-luxury',
         overHero && '-mb-20',
         transparent
-          ? 'border-gold-light/25 text-ivory'
-          : 'border-gold/25 bg-ivory text-emerald-dark shadow-card',
+          ? 'border-gold-champagne/25 text-ivory'
+          : 'border-gold/25 bg-ivory text-midnight shadow-card',
       )}
     >
       <Container
@@ -105,17 +105,13 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
           onClick={() => setMenuOpen(false)}
           className={cn(
             'shrink-0 rounded-sm',
-            transparent && 'focus-visible:outline-gold-light',
+            transparent && 'focus-visible:outline-gold-champagne',
           )}
         >
           <BrandLogo
             placement="navbar"
             decorative
-            className={
-              transparent
-                ? 'drop-shadow-[0_1px_4px_rgb(16_55_45/0.75)]'
-                : undefined
-            }
+            className={transparent ? 'drop-shadow-hero-logo' : undefined}
           />
         </Link>
         <button
@@ -127,7 +123,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
             'grid size-11 place-items-center rounded-control border border-current lg:hidden',
-            transparent && 'focus-visible:outline-gold-light',
+            transparent && 'focus-visible:outline-gold-champagne',
           )}
         >
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
@@ -156,12 +152,12 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
                 cn(
                   'public-nav-link relative inline-flex min-h-11 items-center rounded-control px-3 text-sm font-bold transition-colors lg:px-2',
                   transparent
-                    ? 'hover:text-gold-light focus-visible:outline-gold-light'
+                    ? 'hover:text-gold-champagne focus-visible:outline-gold-champagne'
                     : 'hover:text-gold-dark',
                   isActive &&
                     (transparent
-                      ? 'text-gold-light'
-                      : 'bg-gold-light/30 text-emerald-dark lg:bg-gold-light/15'),
+                      ? 'text-gold-champagne'
+                      : 'bg-gold-champagne/30 text-midnight lg:bg-gold-champagne/15'),
                   to === '/login' && 'border border-gold px-4 lg:px-4',
                 )
               }
@@ -180,7 +176,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
               className={cn(
                 'inline-flex min-h-11 items-center rounded-control border border-gold px-4 text-sm font-bold underline-offset-8 hover:underline',
                 transparent
-                  ? 'focus-visible:outline-gold-light'
+                  ? 'focus-visible:outline-gold-champagne'
                   : 'hover:text-gold-dark',
               )}
             >

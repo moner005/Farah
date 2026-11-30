@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { isDashboardPath } from '@/app/dashboardRoutes';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
+import { GoldenCursorTrail } from './GoldenCursorTrail';
+import { GoldenThreadTransition } from './GoldenThreadTransition';
 import { PublicFooter } from './PublicFooter';
 import { PublicNavbar } from './PublicNavbar';
 import './publicLayout.css';
@@ -36,13 +39,24 @@ export function PublicLayout() {
         {home ? (
           <Outlet />
         ) : (
-          <Container className="py-page-block">
-            <div key={pathname} className="page-arrival min-w-0">
-              <Outlet />
-            </div>
-          </Container>
+          <>
+            <div
+              id="route-thread-background"
+              className="route-thread-background"
+              aria-hidden="true"
+            />
+            <Container className="py-page-block">
+              <div key={pathname} className="page-arrival min-w-0">
+                <Outlet />
+              </div>
+            </Container>
+          </>
         )}
       </main>
+      <GoldenThreadTransition />
+      {!isDashboardPath(pathname) && (
+        <GoldenCursorTrail key={`cursor:${pathname}`} />
+      )}
       <PublicFooter />
       <ScrollRestoration />
     </div>
