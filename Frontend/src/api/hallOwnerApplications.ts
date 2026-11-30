@@ -23,9 +23,9 @@ function isTimestamp(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value));
 }
 
-function decodeApplication(
+export function decodeApplication(
   value: unknown,
-  expectedAccountId: string,
+  expectedAccountId?: string,
 ): HallOwnerApplication | undefined {
   if (!isRecord(value)) return;
   const {
@@ -42,7 +42,8 @@ function decodeApplication(
   if (
     typeof id === 'string' &&
     id.length > 0 &&
-    accountId === expectedAccountId &&
+    typeof accountId === 'string' &&
+    (expectedAccountId === undefined || accountId === expectedAccountId) &&
     typeof hallName === 'string' &&
     typeof location === 'string' &&
     typeof contactPhone === 'string' &&

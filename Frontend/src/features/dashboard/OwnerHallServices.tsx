@@ -156,7 +156,7 @@ export function OwnerHallServices({
   save: Save;
 }) {
   return (
-    <Card variant="outlined">
+    <Card variant="outlined" className="dashboard-filters">
       <h2 className="text-midnight text-3xl font-bold">الخدمات الإضافية</h2>
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
         {services.map((service) => (

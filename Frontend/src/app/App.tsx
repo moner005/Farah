@@ -1,9 +1,9 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
-import { OwnerDashboard } from '@/features/dashboard/OwnerDashboard';
-import { SiteDashboard } from '@/features/dashboard/SiteDashboard';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { HallDetailsPage } from '@/pages/HallDetailsPage';
 import { HallsPage } from '@/pages/HallsPage';
@@ -21,6 +21,17 @@ import {
 } from '@/pages/RoutePages';
 import { RequireAccess } from './RequireAccess';
 import { dashboardRoutes } from './dashboardRoutes';
+
+const OwnerDashboard = lazy(() =>
+  import('@/features/dashboard/OwnerDashboard').then(({ OwnerDashboard }) => ({
+    default: OwnerDashboard,
+  })),
+);
+const SiteDashboard = lazy(() =>
+  import('@/features/dashboard/SiteDashboard').then(({ SiteDashboard }) => ({
+    default: SiteDashboard,
+  })),
+);
 
 const router = createBrowserRouter([
   {
@@ -73,7 +84,15 @@ const router = createBrowserRouter([
             children: [
               {
                 path: `${dashboardRoutes.HALL_OWNER.path}/*`,
-                Component: OwnerDashboard,
+                element: (
+                  <Suspense
+                    fallback={
+                      <LoadingSpinner label="جارٍ تحميل لوحة صاحب القاعة" />
+                    }
+                  >
+                    <OwnerDashboard />
+                  </Suspense>
+                ),
               },
             ],
           },
@@ -82,7 +101,15 @@ const router = createBrowserRouter([
             children: [
               {
                 path: `${dashboardRoutes.SITE_OWNER.path}/*`,
-                Component: SiteDashboard,
+                element: (
+                  <Suspense
+                    fallback={
+                      <LoadingSpinner label="جارٍ تحميل لوحة إدارة الموقع" />
+                    }
+                  >
+                    <SiteDashboard />
+                  </Suspense>
+                ),
               },
             ],
           },

@@ -1,0 +1,179 @@
+.dashboard-shell :is(h1, h2, h3, h4) {
+  font-family: 'Amiri', var(--font-heading);
+}
+
+.dashboard-sidebar,
+.dashboard-header {
+  color: var(--color-ivory);
+  border: 1px solid color-mix(in srgb, var(--color-gold-royal) 50%, transparent);
+  background: linear-gradient(
+    145deg,
+    var(--color-navy-secondary),
+    var(--color-midnight) 78%
+  );
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard-header::after {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 12%;
+  inset-inline-end: -3%;
+  inline-size: min(47%, 29rem);
+  block-size: 145%;
+  border: 1px solid
+    color-mix(in srgb, var(--color-gold-champagne) 33%, transparent);
+  border-radius: 50% 50% 0 0;
+  box-shadow:
+    0 0 0 0.6rem transparent,
+    0 0 0 calc(0.6rem + 1px)
+      color-mix(in srgb, var(--color-gold-champagne) 17%, transparent);
+  content: '';
+}
+
+.dashboard-ornament {
+  display: block;
+  position: relative;
+  inline-size: 3.5rem;
+  block-size: 1px;
+  background: var(--color-gold-royal);
+}
+
+.dashboard-ornament::after {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: -2px;
+  width: 5px;
+  height: 5px;
+  rotate: 45deg;
+  background: var(--color-gold-champagne);
+  content: '';
+}
+
+.dashboard-nav-item {
+  color: var(--color-ivory);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--motion-base),
+    border-color var(--motion-base);
+}
+
+.dashboard-nav-item svg {
+  color: var(--color-gold-champagne);
+}
+
+.dashboard-nav-item:not(:disabled):hover,
+.dashboard-nav-item[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--color-gold-royal) 65%, transparent);
+  background: var(--color-navy-secondary);
+}
+
+.dashboard-nav-item[aria-pressed='true'] {
+  box-shadow: inset -2px 0 var(--color-gold-royal);
+}
+
+.dashboard-nav-item:focus-visible {
+  outline-color: var(--color-gold-champagne);
+}
+
+.dashboard-nav-item:disabled {
+  opacity: 0.55;
+}
+
+.dashboard-stat {
+  background: linear-gradient(135deg, var(--color-surface), var(--color-ivory));
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard-filters {
+  border-block-start: 2px solid var(--color-gold-royal);
+  background: linear-gradient(
+    175deg,
+    var(--color-ivory),
+    var(--color-surface) 72%
+  );
+}
+
+.dashboard-table {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.dashboard-table th {
+  background: var(--color-navy);
+  color: var(--color-ivory);
+}
+
+.dashboard-table :is(th, td) {
+  padding: 0.7rem 0.9rem;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.dashboard-table td:first-child {
+  min-inline-size: 11rem;
+  max-inline-size: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-table th:first-child {
+  min-inline-size: 11rem;
+}
+
+.dashboard-table tbody tr + tr {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.dashboard-table tbody tr:nth-child(even) {
+  background: var(--color-ivory);
+}
+
+.dashboard-table tbody tr:is(:hover, :focus-within) {
+  background: color-mix(
+    in srgb,
+    var(--color-gold-champagne) 23%,
+    var(--color-surface)
+  );
+}
+
+.dashboard-shell dialog {
+  border-block-start: 3px solid var(--color-gold-royal);
+}
+
+.dashboard-shell dialog h2 {
+  font-size: 1.85rem;
+}
+
+.dashboard-chart-bar {
+  background: linear-gradient(
+    to left,
+    var(--color-gold-dark),
+    var(--color-gold-royal)
+  );
+  transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-panel:not([hidden]),
+  .dashboard-shell dialog[open] {
+    animation: dashboard-enter 420ms var(--ease-luxury) both;
+  }
+
+  .dashboard-chart-bar {
+    animation: dashboard-chart-enter 650ms var(--ease-luxury) both;
+  }
+}
+
+@keyframes dashboard-enter {
+  from {
+    opacity: 0.6;
+    translate: 0 0.4rem;
+  }
+}
+
+@keyframes dashboard-chart-enter {
+  from {
+    scale: 0 1;
+  }
+}

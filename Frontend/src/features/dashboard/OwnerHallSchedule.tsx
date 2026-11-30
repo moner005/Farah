@@ -1,4 +1,4 @@
-import { LockKeyhole } from 'lucide-react';
+import { CalendarCheck, Coins, LockKeyhole, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import {
   Badge,
@@ -7,7 +7,7 @@ import {
   Dialog,
   ErrorState,
   Input,
-  LoadingSpinner,
+  EmptyState,
 } from '@/components/ui';
 import { formatCheckoutDate } from '@/features/checkout/checkoutModel';
 import {
@@ -22,6 +22,12 @@ import {
   type decodeHallReport,
   type decodeOwnerAvailability,
 } from './ownerHallData';
+import { BookingDistribution } from './BookingDistribution';
+import {
+  DashboardSkeleton,
+  DashboardStats,
+  DashboardTable,
+} from './DashboardLayout';
 
 export type HallMonth = {
   history: NonNullable<ReturnType<typeof decodeBookings>>;
@@ -77,7 +83,7 @@ export function OwnerHallSchedule({
         />
       </div>
       {resource.status === 'loading' && (
-        <LoadingSpinner label="جارٍ تحميل بيانات الشهر" />
+        <DashboardSkeleton label="جارٍ تحميل بيانات الشهر" />
       )}
       {resource.status === 'error' && (
         <ErrorState
@@ -182,56 +188,59 @@ export function OwnerHallSchedule({
             >
               التقرير المالي
             </h3>
-            <dl className="grid gap-3 sm:grid-cols-3">
-              {[
-                ['عدد الحجوزات', numbers.format(data.summary.bookingCount)],
-                [
-                  'العربون المحصّل خلال الشهر',
-                  syp.format(data.summary.depositsCollected),
-                ],
-                [
-                  'المتبقي لحجوزات الشهر',
-                  syp.format(data.summary.outstandingBalance),
-                ],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="bg-ivory border-gold/30 rounded-control border p-3"
-                >
-                  <dt className="text-muted text-sm">{label}</dt>
-                  <dd className="text-navy mt-1 font-bold">
-                    <bdi>{value}</bdi>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <DashboardStats
+              label="ملخص التقرير المالي"
+              items={[
+                {
+                  label: 'عدد الحجوزات',
+                  value: numbers.format(data.summary.bookingCount),
+                  icon: CalendarCheck,
+                },
+                {
+                  label: 'العربون المحصّل خلال الشهر',
+                  value: syp.format(data.summary.depositsCollected),
+                  icon: Coins,
+                },
+                {
+                  label: 'المتبقي لحجوزات الشهر',
+                  value: syp.format(data.summary.outstandingBalance),
+                  icon: Wallet,
+                },
+              ]}
+            />
+            <BookingDistribution
+              dates={data.history.map((booking) => booking.eventDate)}
+              month={month}
+            />
             <h3 className="text-midnight text-2xl font-bold">حجوزات الشهر</h3>
-            {!data.history.length && (
-              <p className="text-muted">لا توجد حجوزات مؤكدة في هذا الشهر.</p>
-            )}
-            <ul className="divide-border divide-y">
-              {data.history.map((booking) => (
-                <li key={booking.id} className="grid gap-2 py-3 sm:grid-cols-2">
-                  <div className="min-w-0">
-                    <p className="font-bold wrap-anywhere">
-                      {booking.customerName}
-                    </p>
-                    <p className="text-muted text-sm wrap-anywhere">
-                      مرجع الحجز <bdi>{booking.reference}</bdi>
-                    </p>
-                  </div>
-                  <div>
-                    <p>
+            {data.history.length ? (
+              <DashboardTable
+                label="حجوزات الشهر"
+                headings={['صاحب الحجز', 'موعد المناسبة', 'الإجمالي']}
+              >
+                {data.history.map((booking) => (
+                  <tr key={booking.id}>
+                    <td>
+                      <p className="text-midnight font-bold">
+                        {booking.customerName}
+                      </p>
+                      <p className="text-muted text-xs">
+                        <bdi>{booking.reference}</bdi>
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap">
                       {formatCheckoutDate(booking.eventDate)} ·{' '}
                       <bdi>{booking.eventTime}</bdi>
-                    </p>
-                    <p className="text-muted text-sm">
-                      الإجمالي <bdi>{syp.format(booking.totalPrice)}</bdi>
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <bdi>{syp.format(booking.totalPrice)}</bdi>
+                    </td>
+                  </tr>
+                ))}
+              </DashboardTable>
+            ) : (
+              <EmptyState title="لا توجد حجوزات مؤكدة في هذا الشهر." />
+            )}
           </section>
         </>
       )}

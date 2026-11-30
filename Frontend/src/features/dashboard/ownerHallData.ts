@@ -34,11 +34,33 @@ export type HallFields = {
 };
 export type ManagedHall = HallFields & {
   id: string;
+  ownerId?: string;
   status: HallStatus;
   eventTimes: EventTime[];
   photoUrls: string[];
   services: HallService[];
 };
+
+export type HallDraft = HallFields & {
+  status: HallStatus;
+  eventTimes: EventTime[];
+  photoUrls: string[];
+};
+
+export function hallPatch(
+  hall: ManagedHall,
+  { eventTimes, ...fields }: HallDraft,
+) {
+  const savedMeals = new Map(
+    hall.eventTimes.map(({ time, mealPeriod }) => [time, mealPeriod]),
+  );
+  return eventTimes.length !== savedMeals.size ||
+    eventTimes.some(
+      ({ time, mealPeriod }) => savedMeals.get(time) !== mealPeriod,
+    )
+    ? { ...fields, eventTimes }
+    : fields;
+}
 
 export function readHallFields(data: FormData): HallFields {
   return {
@@ -146,6 +168,7 @@ function decodeHall(value: unknown): ManagedHall | undefined {
   )
     return {
       id,
+      ownerId: typeof value.ownerId === 'string' ? value.ownerId : undefined,
       name,
       description,
       location,
