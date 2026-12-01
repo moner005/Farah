@@ -7,21 +7,13 @@ import {
 import { ApiError } from '@/api/transport';
 import { Button, Input } from '@/components/ui';
 import { useAuth } from '@/features/auth/session';
+import { useLocale } from '@/i18n/useLocale';
 import type { OwnerApplicationState } from './useOwnerApplication';
 
 type Field = keyof HallOwnerApplicationInput;
-type Errors = Partial<Record<Field, string>>;
+type Errors = Partial<Record<Field, Field>>;
 type Feedback =
   'submitted' | 'conflict' | 'validation' | 'forbidden' | 'uncertain';
-
-const messages: Record<Feedback, string> = {
-  submitted: 'تم إرسال طلب الانضمام.',
-  conflict: 'يوجد طلب انضمام لهذا الحساب. يمكنك متابعة حالته هنا.',
-  validation: 'راجع بيانات القاعة ورقم الهاتف ثم حاول مجدداً.',
-  forbidden: 'هذا الحساب غير مخوّل بتقديم طلب انضمام.',
-  uncertain:
-    'تعذّر التحقق من إرسال الطلب. راجع حالة الطلب قبل المحاولة مجدداً.',
-};
 
 function validate({
   hallName,
@@ -29,12 +21,10 @@ function validate({
   contactPhone,
 }: HallOwnerApplicationInput): Errors {
   const errors: Errors = {};
-  if (!hallName || [...hallName].length > 100)
-    errors.hallName = 'أدخل اسم قاعة من محرف واحد إلى ١٠٠ محرف.';
-  if (!location || [...location].length > 200)
-    errors.location = 'أدخل موقع القاعة من محرف واحد إلى ٢٠٠ محرف.';
+  if (!hallName || [...hallName].length > 100) errors.hallName = 'hallName';
+  if (!location || [...location].length > 200) errors.location = 'location';
   if ([...contactPhone].length < 5 || [...contactPhone].length > 30)
-    errors.contactPhone = 'أدخل رقم هاتف من ٥ إلى ٣٠ محرفاً.';
+    errors.contactPhone = 'contactPhone';
   return errors;
 }
 
@@ -50,6 +40,8 @@ export function OwnerApplicationForm({
   refresh: () => void;
 }) {
   const { logout } = useAuth();
+  const { copy } = useLocale();
+  const text = copy.application;
   const [errors, setErrors] = useState<Errors>({});
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -136,13 +128,11 @@ export function OwnerApplicationForm({
           role={isNotice ? 'status' : 'alert'}
           className={isNotice ? 'text-success' : 'text-danger'}
         >
-          {messages[visibleFeedback]}
+          {text.feedback[visibleFeedback]}
         </p>
       )}
       {existing && !visibleFeedback && (
-        <p className="text-muted">
-          سبق أن قدّمت طلب انضمام. يمكنك متابعة حالته هنا.
-        </p>
+        <p className="text-muted">{text.alreadyApplied}</p>
       )}
       <form
         noValidate
@@ -154,27 +144,32 @@ export function OwnerApplicationForm({
           disabled={!maySubmit || submitting}
           className="grid min-w-0 gap-5 sm:grid-cols-2"
         >
-          <legend className="sr-only">بيانات طلب الانضمام</legend>
+          <legend className="sr-only">{text.legend}</legend>
           <Input
-            label="اسم جهة التواصل"
+            label={text.fields.contact}
             value={account.name}
             readOnly
+            dir="auto"
             className="bg-ivory"
           />
           <Input
             name="contactPhone"
-            label="رقم الهاتف"
+            label={text.fields.phone}
             type="tel"
             autoComplete="tel"
             dir="ltr"
             defaultValue={account.phone}
             required
-            error={errors.contactPhone}
+            error={
+              errors.contactPhone
+                ? text.validation[errors.contactPhone]
+                : undefined
+            }
             onChange={() => clearError('contactPhone')}
           />
           <div className="sm:col-span-2">
             <Input
-              label="البريد الإلكتروني"
+              label={text.fields.email}
               type="email"
               dir="ltr"
               value={account.email}
@@ -184,16 +179,22 @@ export function OwnerApplicationForm({
           </div>
           <Input
             name="hallName"
-            label="اسم القاعة"
+            label={text.fields.hall}
             required
-            error={errors.hallName}
+            dir="auto"
+            error={
+              errors.hallName ? text.validation[errors.hallName] : undefined
+            }
             onChange={() => clearError('hallName')}
           />
           <Input
             name="location"
-            label="موقع القاعة"
+            label={text.fields.location}
             required
-            error={errors.location}
+            dir="auto"
+            error={
+              errors.location ? text.validation[errors.location] : undefined
+            }
             onChange={() => clearError('location')}
           />
         </fieldset>
@@ -205,7 +206,7 @@ export function OwnerApplicationForm({
           loading={submitting}
           className="w-full sm:w-auto"
         >
-          إرسال طلب الانضمام
+          {text.submit}
         </Button>
       </form>
     </div>

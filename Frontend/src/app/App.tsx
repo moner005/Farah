@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import type { ReactNode } from 'react';
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -33,6 +34,14 @@ const SiteDashboard = lazy(() =>
   })),
 );
 
+function ArabicPage({ children }: { children: ReactNode }) {
+  return (
+    <div lang="ar" dir="rtl">
+      {children}
+    </div>
+  );
+}
+
 const router = createBrowserRouter([
   {
     Component: PublicLayout,
@@ -58,7 +67,11 @@ const router = createBrowserRouter([
             children: [
               {
                 path: 'profile',
-                Component: ProfilePage,
+                element: (
+                  <ArabicPage>
+                    <ProfilePage />
+                  </ArabicPage>
+                ),
               },
               {
                 path: 'checkout',
@@ -85,13 +98,15 @@ const router = createBrowserRouter([
               {
                 path: `${dashboardRoutes.HALL_OWNER.path}/*`,
                 element: (
-                  <Suspense
-                    fallback={
-                      <LoadingSpinner label="جارٍ تحميل لوحة صاحب القاعة" />
-                    }
-                  >
-                    <OwnerDashboard />
-                  </Suspense>
+                  <ArabicPage>
+                    <Suspense
+                      fallback={
+                        <LoadingSpinner label="جارٍ تحميل لوحة صاحب القاعة" />
+                      }
+                    >
+                      <OwnerDashboard />
+                    </Suspense>
+                  </ArabicPage>
                 ),
               },
             ],
@@ -102,13 +117,15 @@ const router = createBrowserRouter([
               {
                 path: `${dashboardRoutes.SITE_OWNER.path}/*`,
                 element: (
-                  <Suspense
-                    fallback={
-                      <LoadingSpinner label="جارٍ تحميل لوحة إدارة الموقع" />
-                    }
-                  >
-                    <SiteDashboard />
-                  </Suspense>
+                  <ArabicPage>
+                    <Suspense
+                      fallback={
+                        <LoadingSpinner label="جارٍ تحميل لوحة إدارة الموقع" />
+                      }
+                    >
+                      <SiteDashboard />
+                    </Suspense>
+                  </ArabicPage>
                 ),
               },
             ],

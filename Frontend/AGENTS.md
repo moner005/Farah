@@ -2,8 +2,8 @@
 
 These rules apply to every future task in `Frontend/`.
 
-1. Use Arabic only for customer-facing interface text.
-2. Support right-to-left layout throughout the application.
+1. Keep Arabic as the default. Support English copy in the shared public shell, public pages, and customer booking flow. Keep the owner and site administration dashboards in Arabic for this phase.
+2. Support right-to-left layout in Arabic and left-to-right layout on localized English screens. Prefer logical CSS properties and keep direction independent of the color theme.
 3. Design responsively for mobile, tablet, and desktop.
 4. Keep TypeScript architecture clean, modular, and maintainable.
 5. Build reusable components and centralize design tokens.

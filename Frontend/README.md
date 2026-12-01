@@ -4,7 +4,8 @@ This folder is owned by the frontend team. Build the React application here and 
 
 ## Product requirements
 
-- Build an Arabic, right-to-left experience with `lang="ar"` and `dir="rtl"`.
+- Default to Arabic (`lang="ar"`, `dir="rtl"`). The first English localization covers the public shell and public pages, sign-in and registration, and the customer flow from hall browsing through checkout, confirmation, and reservation history. English uses `lang="en"` and `dir="ltr"`. Owner and site administration dashboards remain Arabic for this phase.
+- Keep the language preference independent of authentication, routing, checkout state, and the color theme. Localize interface text and display formats. Render hall names, descriptions, and other venue data as provided by the API.
 - The public home page has a hero, navigation, and footer. Signed-out visitors can browse halls and availability.
 - The navigation includes Home, Halls, My Reservations, Check Your Order, Sign In or Sign Out, and Profile Management. Show role-specific dashboard access for authenticated users.
 - Hall pages show details, services, and a calendar. A hall can have at most one reservation per date.
@@ -38,7 +39,7 @@ The frontend verifies signed-in sessions and current roles through `GET /api/aut
 
 ### Route and session behavior
 
-The app mounts one `AuthProvider` and one router in `src/app/App.tsx`. `RequireAccess` waits for session verification, sends guests to `/login`, and shows the Arabic forbidden page when a signed-in account lacks the required role. Dashboard route prefixes, navigation labels, and login destinations come from `src/app/dashboardRoutes.ts`.
+The app mounts one `AuthProvider` and one router in `src/app/App.tsx`. `RequireAccess` waits for session verification, sends guests to `/login`, and shows the localized forbidden page when a signed-in account lacks the required role. Dashboard route prefixes and login destinations come from `src/app/dashboardRoutes.ts`.
 
 | Verified role | Dashboard access and navbar link | After sign-in |
 | --- | --- | --- |

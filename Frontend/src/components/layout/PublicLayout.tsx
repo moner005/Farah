@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/utils/cn';
+import { useLocale } from '@/i18n/useLocale';
 import { GoldenThreadTransition } from './GoldenThreadTransition';
 import { PublicFooter } from './PublicFooter';
 import { PublicNavbar } from './PublicNavbar';
 import './publicLayout.css';
 
 export function PublicLayout() {
+  const { copy } = useLocale();
   const { pathname, hash } = useLocation();
   const home = pathname === '/';
   const previousPath = useRef(pathname);
@@ -25,7 +27,7 @@ export function PublicLayout() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-3 focus:z-50 focus:bg-surface focus:p-3"
       >
-        انتقل إلى المحتوى
+        {copy.common.skipToContent}
       </a>
       <PublicNavbar key={pathname} overHero={home} />
       <main

@@ -1,4 +1,4 @@
-import { ArrowLeft, ShieldCheck, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShieldCheck, Wallet } from 'lucide-react';
 import { useId } from 'react';
 import type {
   CheckoutOutcome,
@@ -7,20 +7,17 @@ import type {
 import { Button, Card, Select } from '@/components/ui';
 import { formatCheckoutDate, formatSyp } from './checkoutModel';
 import type { PaymentState } from './paymentModel';
+import { useLocale } from '@/i18n/useLocale';
 
 const feedback = {
-  failed: 'تعذّر إتمام الدفع. بقيت تفاصيل حجزك محفوظة ويمكنك المحاولة مجدداً.',
-  cancelled: 'أُلغي الدفع. يمكنك المتابعة من تفاصيل حجزك الحالية.',
-  conflict:
-    'تغيّر التوافر أو عرض السعر. راجع الموعد وعرض السعر المحدّث قبل متابعة الدفع.',
-  unavailable: 'الدفع عبر شام كاش غير متاح حالياً. بقيت تفاصيل حجزك محفوظة.',
-  invalid:
-    'تعذّر قبول طلب الدفع. تحقّق من بيانات التواصل والموعد ثم حاول مجدداً.',
-  'storage-error':
-    'تعذّر حفظ محاولة الدفع في هذا التبويب. فعّل تخزين الموقع ثم حاول مجدداً.',
-  unresolved:
-    'تعذّر التحقق من نتيجة الدفع. أعد المحاولة للتحقق من العملية نفسها.',
-};
+  failed: 'failed',
+  cancelled: 'cancelled',
+  conflict: 'conflict',
+  unavailable: 'unavailable',
+  invalid: 'invalid',
+  'storage-error': 'storageError',
+  unresolved: 'unresolved',
+} as const;
 
 type Props = {
   formId: string;
@@ -51,11 +48,13 @@ export function ShamCashPayment({
   needsReview,
   onRefreshQuote,
 }: Props) {
+  const { locale, copy } = useLocale();
+  const text = copy.checkout;
   const statusId = useId();
   const processing = state.status === 'processing';
   const feedbackText =
     state.status in feedback
-      ? feedback[state.status as keyof typeof feedback]
+      ? text.feedback[feedback[state.status as keyof typeof feedback]]
       : null;
 
   return (
@@ -73,7 +72,7 @@ export function ShamCashPayment({
             id="checkout-payment-title"
             className="text-3xl leading-tight font-bold sm:text-4xl"
           >
-            طريقة الدفع
+            {text.payment}
           </h2>
         </header>
         <div className="grid gap-5 p-card md:grid-cols-[minmax(0,1fr)_minmax(15rem,0.6fr)]">
@@ -82,7 +81,7 @@ export function ShamCashPayment({
             className="min-w-0"
           >
             <legend className="text-midnight mb-3 font-bold">
-              اختر طريقة الدفع
+              {text.choosePayment}
             </legend>
             <label className="border-gold/45 bg-ivory has-[:checked]:border-navy has-[:checked]:bg-navy/5 hover:border-gold-dark has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70 flex min-h-16 cursor-pointer items-center gap-3 rounded-control border px-4 transition-colors">
               <input
@@ -93,16 +92,18 @@ export function ShamCashPayment({
                 onChange={onSelect}
                 className="accent-navy size-5 shrink-0"
               />
-              <span className="text-midnight text-lg font-bold">شام كاش</span>
+              <span className="text-midnight text-lg font-bold">
+                {text.shamCash}
+              </span>
             </label>
             <p className="text-navy mt-3 flex items-center gap-2 text-sm font-bold">
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-              لن يُخصم أي مبلغ حقيقي
+              {text.noRealCharge}
             </p>
             {selected && !pending && (
               <Select
                 className="mt-4"
-                label="نتيجة عملية الدفع"
+                label={text.paymentOutcome}
                 value={outcome}
                 onChange={(event) => {
                   const next = event.currentTarget.value;
@@ -114,28 +115,31 @@ export function ShamCashPayment({
                     onOutcome(next);
                 }}
               >
-                <option value="SUCCEEDED">إتمام الدفع</option>
-                <option value="FAILED">تعذّر الدفع</option>
-                <option value="CANCELLED">إلغاء الدفع</option>
+                <option value="SUCCEEDED">{text.outcomeSuccess}</option>
+                <option value="FAILED">{text.outcomeFailed}</option>
+                <option value="CANCELLED">{text.outcomeCancelled}</option>
               </Select>
             )}
           </fieldset>
           <div className="border-gold/30 rounded-control border p-4">
             <dl className="checkout-amounts text-midnight font-bold">
               <div>
-                <dt>العربون (٢٠٪)</dt>
+                <dt>{text.deposit}</dt>
                 <dd>
                   {depositSyp === undefined ? (
-                    <span className="text-muted font-normal">غير متاح</span>
+                    <span className="text-muted font-normal">
+                      {text.amountUnavailable}
+                    </span>
                   ) : (
-                    <bdi>{formatSyp(depositSyp)}</bdi>
+                    <bdi>{formatSyp(depositSyp, locale)}</bdi>
                   )}
                 </dd>
               </div>
             </dl>
             {pending && (
               <p className="text-muted mt-3 text-sm">
-                موعد المحاولة الحالية {formatCheckoutDate(pending.eventDate)} ·{' '}
+                {text.currentAttempt}{' '}
+                {formatCheckoutDate(pending.eventDate, locale)} ·{' '}
                 <bdi>{pending.eventTime}</bdi>
               </p>
             )}
@@ -152,13 +156,16 @@ export function ShamCashPayment({
               className="mt-4"
             >
               {processing
-                ? 'جارٍ معالجة الدفع…'
+                ? text.processPayment
                 : pending
-                  ? 'إعادة محاولة العملية نفسها'
-                  : 'تأكيد الدفع'}
-              {!processing && (
-                <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
-              )}
+                  ? text.retrySame
+                  : text.confirmPayment}
+              {!processing &&
+                (locale === 'ar' ? (
+                  <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+                ) : (
+                  <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                ))}
             </Button>
             <p
               id={statusId}
@@ -166,17 +173,17 @@ export function ShamCashPayment({
               className="text-muted mt-3 text-sm leading-6"
             >
               {processing
-                ? 'جارٍ التحقق من الدفع وتأكيد الحجز.'
+                ? text.checkingPayment
                 : pending
                   ? ''
                   : needsReview
-                    ? 'يلزم التحقق من الموعد والسعر قبل إعادة المحاولة.'
+                    ? text.reviewRequired
                     : depositSyp === undefined
-                      ? 'يلزم عرض سعر مؤكد للمتابعة.'
+                      ? text.quoteRequiredForPayment
                       : !selected
-                        ? 'اختر شام كاش للمتابعة.'
+                        ? text.selectPayment
                         : !canPay && !feedbackText
-                          ? 'أكمل بيانات التواصل قبل المتابعة.'
+                          ? text.contactRequired
                           : ''}
             </p>
           </div>
@@ -195,7 +202,9 @@ export function ShamCashPayment({
                   }
                   className="text-navy ms-2 font-bold underline"
                 >
-                  {depositSyp === undefined ? 'مراجعة الموعد' : 'مراجعة السعر'}
+                  {depositSyp === undefined
+                    ? text.reviewDate
+                    : text.reviewPrice}
                 </a>
               )}
               {needsReview && onRefreshQuote && (
@@ -205,7 +214,7 @@ export function ShamCashPayment({
                   className="ms-3"
                   onClick={onRefreshQuote}
                 >
-                  تحديث التوافر والسعر
+                  {text.updateAvailabilityPrice}
                 </Button>
               )}
             </div>

@@ -4,8 +4,10 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { Card } from '@/components/ui/Card';
 import { canAccessRole, useAuth } from '@/features/auth/session';
 import { ForbiddenPage } from '@/pages/RoutePages';
+import { useLocale } from '@/i18n/useLocale';
 
 export function RequireAccess({ role }: { role?: Role }) {
+  const { copy } = useLocale();
   const { session } = useAuth();
   const location = useLocation();
 
@@ -15,7 +17,7 @@ export function RequireAccess({ role }: { role?: Role }) {
         <Card variant="outlined" className="mx-auto max-w-md">
           <LoadingSpinner
             size="lg"
-            label="جارٍ التحقق من جلسة الدخول"
+            label={copy.access.checking}
             className="text-navy"
           />
         </Card>

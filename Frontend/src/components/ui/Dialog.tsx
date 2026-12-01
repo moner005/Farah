@@ -10,6 +10,7 @@ type DialogProps = {
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  closeLabel?: string;
 };
 
 export function Dialog({
@@ -20,6 +21,7 @@ export function Dialog({
   children,
   footer,
   className,
+  closeLabel = 'إغلاق',
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -60,7 +62,7 @@ export function Dialog({
           </div>
           <button
             type="button"
-            aria-label="إغلاق"
+            aria-label={closeLabel}
             onClick={() => onOpenChange(false)}
             className="text-muted hover:bg-ivory hover:text-midnight inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
           >

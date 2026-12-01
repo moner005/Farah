@@ -3,8 +3,7 @@ import { useId, useState } from 'react';
 import { FieldFrame } from '@/components/ui/FieldFrame';
 import { controlClasses, fieldDescription } from '@/components/ui/fieldStyles';
 import { cn } from '@/utils/cn';
-
-const strengthLabels = ['ضعيفة', 'متوسطة', 'جيدة', 'قوية'];
+import { useLocale } from '@/i18n/useLocale';
 
 function passwordStrength(value: string) {
   const length = [...value].length;
@@ -28,10 +27,12 @@ export function PasswordField({
   error?: string;
   strength?: boolean;
 }) {
+  const { copy } = useLocale();
+  const text = copy.auth;
   const id = useId();
   const [visible, setVisible] = useState(false);
   const [score, setScore] = useState(0);
-  const hint = strength ? 'من ١٢ إلى ١٢٨ محرفاً.' : undefined;
+  const hint = strength ? text.passwordHint : undefined;
   const meterId = strength ? `${id}-strength` : undefined;
 
   return (
@@ -53,12 +54,12 @@ export function PasswordField({
                     setScore(passwordStrength(event.currentTarget.value))
                 : undefined
             }
-            className={cn(controlClasses, 'pl-14!')}
+            className={cn(controlClasses, 'pe-14!')}
           />
           <button
             type="button"
             aria-controls={id}
-            aria-label={visible ? `إخفاء ${label}` : `إظهار ${label}`}
+            aria-label={`${visible ? text.hidePassword : text.showPassword} ${label}`}
             onClick={() => setVisible(!visible)}
             className="text-navy hover:bg-ivory absolute inset-e-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control transition-colors"
           >
@@ -73,7 +74,7 @@ export function PasswordField({
       {strength && (
         <div id={meterId} className="mt-2">
           <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
-            {strengthLabels.map((label, index) => (
+            {text.strengthLabels.map((label, index) => (
               <span
                 key={label}
                 className={cn(
@@ -84,7 +85,7 @@ export function PasswordField({
             ))}
           </div>
           <p className="text-muted mt-1 text-sm">
-            قوة كلمة المرور: {strengthLabels[score - 1] ?? 'لم تُحدّد'}
+            {text.strength}: {text.strengthLabels[score - 1] ?? text.unset}
           </p>
         </div>
       )}

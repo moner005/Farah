@@ -21,7 +21,8 @@ import {
   formatCheckoutDate,
   formatSyp,
 } from '@/features/checkout/checkoutModel';
-import { paymentDateFormat, type ReservationState } from './reservationModel';
+import { useLocale } from '@/i18n/useLocale';
+import { type ReservationState } from './reservationModel';
 import './reservations.css';
 
 function ReservationBanner({
@@ -61,6 +62,8 @@ function ReservationCover({ className }: { className: string }) {
 }
 
 function ReservationCard({ reservation }: { reservation: Reservation }) {
+  const { locale, copy } = useLocale();
+  const text = copy.reservations;
   const { hallName, eventDate, eventTime, reference } = reservation;
   return (
     <article className="scroll-reveal group border-gold/30 bg-surface hover:border-gold/75 hover:shadow-lift focus-within:shadow-lift overflow-hidden rounded-card border transition-[border-color,box-shadow] duration-(--motion-base)">
@@ -68,9 +71,9 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
       <div className="p-card">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-midnight min-w-0 text-3xl leading-tight font-bold wrap-anywhere">
-            {hallName}
+            <bdi>{hallName}</bdi>
           </h2>
-          <Badge variant="success">مؤكّد</Badge>
+          <Badge variant="success">{text.confirmed}</Badge>
         </div>
         <dl className="text-muted space-y-2.5 text-sm">
           <div className="flex gap-2">
@@ -79,21 +82,21 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
                 aria-hidden="true"
                 className="text-gold-dark size-4"
               />
-              <span className="sr-only">تاريخ المناسبة</span>
+              <span className="sr-only">{text.eventDate}</span>
             </dt>
-            <dd>{formatCheckoutDate(eventDate) ?? eventDate}</dd>
+            <dd>{formatCheckoutDate(eventDate, locale) ?? eventDate}</dd>
           </div>
           <div className="flex gap-2">
             <dt>
               <Clock aria-hidden="true" className="text-gold-dark size-4" />
-              <span className="sr-only">وقت البدء</span>
+              <span className="sr-only">{text.startTime}</span>
             </dt>
             <dd>
               <bdi>{eventTime}</bdi>
             </dd>
           </div>
           <div className="flex flex-wrap gap-2">
-            <dt>مرجع الحجز</dt>
+            <dt>{text.reference}</dt>
             <dd className="text-midnight font-bold wrap-anywhere">
               <bdi>{reference}</bdi>
             </dd>
@@ -104,8 +107,15 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
             to={`/reservations/${encodeURIComponent(reservation.id)}`}
             className="reservation-link text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
           >
-            تفاصيل الحجز<span className="sr-only">: {hallName}</span>
-            <ArrowLeft aria-hidden="true" className="size-4" />
+            {text.details}
+            <span className="sr-only">
+              : <bdi>{hallName}</bdi>
+            </span>
+            {locale === 'ar' ? (
+              <ArrowLeft aria-hidden="true" className="size-4" />
+            ) : (
+              <ArrowRight aria-hidden="true" className="size-4" />
+            )}
           </Link>
         </div>
       </div>
@@ -114,12 +124,18 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
 }
 
 function BrowseHallsLink() {
+  const { locale, copy } = useLocale();
   return (
     <Link
       to="/halls"
       className="reservation-link text-navy hover:bg-navy/5 border-navy/45 inline-flex min-h-11 items-center gap-2 rounded-control border px-4 font-bold transition-colors"
     >
-      تصفّح القاعات <ArrowLeft aria-hidden="true" className="size-4" />
+      {copy.reservations.browseHalls}
+      {locale === 'ar' ? (
+        <ArrowLeft aria-hidden="true" className="size-4" />
+      ) : (
+        <ArrowRight aria-hidden="true" className="size-4" />
+      )}
     </Link>
   );
 }
@@ -131,12 +147,14 @@ function StatePanel({
   status: 'not-found' | 'loading' | 'empty';
   details?: boolean;
 }) {
+  const { copy } = useLocale();
+  const text = copy.reservations;
   if (status === 'loading') {
     return (
       <Card variant="outlined" className="scroll-reveal">
         <LoadingSpinner
           className="text-navy mb-4"
-          label={details ? 'جارٍ تحميل تفاصيل الحجز' : 'جارٍ تحميل الحجوزات'}
+          label={details ? text.loadingDetails : text.loadingList}
         />
         <Skeleton aria-hidden="true" className="h-24" />
       </Card>
@@ -146,9 +164,9 @@ function StatePanel({
   const title =
     status === 'not-found'
       ? details
-        ? 'لم يتم العثور على الحجز'
-        : 'تعذّر العثور على قائمة الحجوزات'
-      : 'لا توجد حجوزات بعد';
+        ? text.notFound
+        : text.listUnavailable
+      : text.empty;
   return (
     <EmptyState
       title={title}
@@ -169,24 +187,24 @@ export function ReservationsView({
     { status: 'forbidden' }
   >;
 }) {
+  const { copy } = useLocale();
+  const text = copy.reservations;
   return (
     <div className="space-y-7 sm:space-y-9">
-      <ReservationBanner title="حجوزاتي">
-        اطّلع على مواعيد مناسباتك وتفاصيل حجوزاتك.
-      </ReservationBanner>
+      <ReservationBanner title={text.title}>{text.intro}</ReservationBanner>
       {state.status === 'error' ? (
         <ErrorState
-          title="تعذّر تحميل الحجوزات"
+          title={text.loadError}
           action={
             <Button variant="outline" onClick={state.retry}>
-              إعادة المحاولة
+              {text.retry}
             </Button>
           }
         />
       ) : state.status === 'ready' && state.data.length ? (
         <div
           className="reservation-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          aria-label="الحجوزات"
+          aria-label={text.list}
         >
           {state.data.map((reservation) => (
             <ReservationCard key={reservation.id} reservation={reservation} />
@@ -208,6 +226,16 @@ export function ReservationDetailsView({
 }: {
   state: Exclude<ReservationState<Reservation>, { status: 'forbidden' }>;
 }) {
+  const { locale, copy } = useLocale();
+  const text = copy.reservations;
+  const paidAtFormat = new Intl.DateTimeFormat(
+    locale === 'ar' ? 'ar-SY' : 'en',
+    {
+      dateStyle: 'long',
+      timeStyle: 'short',
+      timeZone: 'Asia/Damascus',
+    },
+  );
   const reservation = state.status === 'ready' ? state.data : null;
   return (
     <div className="space-y-7 sm:space-y-9">
@@ -215,18 +243,22 @@ export function ReservationDetailsView({
         to="/reservations"
         className="text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
       >
-        <ArrowRight aria-hidden="true" className="size-4" />
-        العودة إلى حجوزاتي
+        {locale === 'ar' ? (
+          <ArrowRight aria-hidden="true" className="size-4" />
+        ) : (
+          <ArrowLeft aria-hidden="true" className="size-4" />
+        )}
+        {text.back}
       </Link>
-      <ReservationBanner title="تفاصيل الحجز" />
+      <ReservationBanner title={text.details} />
 
       {!reservation &&
         (state.status === 'error' ? (
           <ErrorState
-            title="تعذّر تحميل تفاصيل الحجز"
+            title={text.loadDetailsError}
             action={
               <Button variant="outline" onClick={state.retry}>
-                إعادة المحاولة
+                {text.retry}
               </Button>
             }
           />
@@ -248,26 +280,26 @@ export function ReservationDetailsView({
               <div className="p-card">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                   <h2 className="text-midnight min-w-0 text-3xl leading-tight font-bold wrap-anywhere">
-                    {reservation.hallName}
+                    <bdi>{reservation.hallName}</bdi>
                   </h2>
-                  <Badge variant="success">مؤكّد</Badge>
+                  <Badge variant="success">{text.confirmed}</Badge>
                 </div>
                 <dl className="reservation-lines text-muted space-y-2.5">
                   <div>
-                    <dt>مرجع الحجز</dt>
+                    <dt>{text.reference}</dt>
                     <dd>
                       <bdi>{reservation.reference}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt>تاريخ المناسبة</dt>
+                    <dt>{text.eventDateLabel}</dt>
                     <dd>
-                      {formatCheckoutDate(reservation.eventDate) ??
+                      {formatCheckoutDate(reservation.eventDate, locale) ??
                         reservation.eventDate}
                     </dd>
                   </div>
                   <div>
-                    <dt>وقت البدء</dt>
+                    <dt>{text.startTime}</dt>
                     <dd>
                       <bdi>{reservation.eventTime}</bdi>
                     </dd>
@@ -277,15 +309,17 @@ export function ReservationDetailsView({
             </Card>
             <Card variant="outlined" className={detailCardClasses}>
               <h2 className="text-midnight mb-4 text-3xl font-bold">
-                بيانات العميل
+                {text.customer}
               </h2>
               <dl className="reservation-lines text-muted space-y-2.5">
                 <div>
-                  <dt>الاسم الكامل</dt>
-                  <dd>{reservation.customerName}</dd>
+                  <dt>{text.fullName}</dt>
+                  <dd>
+                    <bdi>{reservation.customerName}</bdi>
+                  </dd>
                 </div>
                 <div>
-                  <dt>رقم الهاتف</dt>
+                  <dt>{text.phone}</dt>
                   <dd>
                     <bdi>{reservation.customerPhone}</bdi>
                   </dd>
@@ -294,21 +328,23 @@ export function ReservationDetailsView({
             </Card>
             <Card variant="outlined" className={detailCardClasses}>
               <h2 className="text-midnight mb-4 text-3xl font-bold">
-                الخدمات المختارة
+                {text.chosenServices}
               </h2>
               {reservation.services.length ? (
                 <dl className="reservation-lines divide-border divide-y [&>div]:py-2.5">
                   {reservation.services.map((service) => (
                     <div key={service.id}>
-                      <dt>{service.name}</dt>
+                      <dt>
+                        <bdi>{service.name}</bdi>
+                      </dt>
                       <dd>
-                        <bdi>{formatSyp(service.price)}</bdi>
+                        <bdi>{formatSyp(service.price, locale)}</bdi>
                       </dd>
                     </div>
                   ))}
                 </dl>
               ) : (
-                <p className="text-muted">لا توجد خدمات مختارة لهذا الحجز.</p>
+                <p className="text-muted">{text.noServices}</p>
               )}
             </Card>
           </div>
@@ -325,42 +361,42 @@ export function ReservationDetailsView({
                   aria-hidden="true"
                   className="text-gold-dark size-6 shrink-0"
                 />{' '}
-                تفاصيل الدفع
+                {text.paymentDetails}
               </h2>
               <dl className="reservation-lines divide-border divide-y [&>div]:py-2.5">
                 <div>
-                  <dt>السعر الأساسي للقاعة</dt>
+                  <dt>{text.hallBasePrice}</dt>
                   <dd>
-                    <bdi>{formatSyp(reservation.basePrice)}</bdi>
+                    <bdi>{formatSyp(reservation.basePrice, locale)}</bdi>
                   </dd>
                 </div>
                 <div>
-                  <dt>إجمالي الحجز</dt>
+                  <dt>{text.total}</dt>
                   <dd>
-                    <bdi>{formatSyp(reservation.totalPrice)}</bdi>
+                    <bdi>{formatSyp(reservation.totalPrice, locale)}</bdi>
                   </dd>
                 </div>
                 <div>
-                  <dt>العربون المدفوع</dt>
+                  <dt>{text.depositPaid}</dt>
                   <dd>
-                    <bdi>{formatSyp(reservation.depositAmount)}</bdi>
+                    <bdi>{formatSyp(reservation.depositAmount, locale)}</bdi>
                   </dd>
                 </div>
                 <div className="text-midnight font-bold">
-                  <dt>المبلغ المتبقي</dt>
+                  <dt>{text.balance}</dt>
                   <dd>
-                    <bdi>{formatSyp(reservation.remainingBalance)}</bdi>
+                    <bdi>{formatSyp(reservation.remainingBalance, locale)}</bdi>
                   </dd>
                 </div>
                 <div>
-                  <dt>طريقة الدفع</dt>
-                  <dd>شام كاش</dd>
+                  <dt>{text.paymentMethod}</dt>
+                  <dd>{text.shamCash}</dd>
                 </div>
                 <div>
-                  <dt>وقت الدفع بتوقيت اللاذقية</dt>
+                  <dt>{text.paidAt}</dt>
                   <dd>
                     <time dateTime={reservation.paidAt}>
-                      {paymentDateFormat.format(new Date(reservation.paidAt))}
+                      {paidAtFormat.format(new Date(reservation.paidAt))}
                     </time>
                   </dd>
                 </div>

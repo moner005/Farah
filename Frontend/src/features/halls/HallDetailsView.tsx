@@ -1,4 +1,10 @@
-import { ArrowLeft, CalendarDays, MapPin, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  MapPin,
+  Users,
+} from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
@@ -9,14 +15,14 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/session';
+import { useLocale } from '@/i18n/useLocale';
+import { formatCurrency, formatNumber } from '@/i18n/messages';
 import { hallsApi } from '@/api/halls';
 import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { HallGallery } from './HallGallery';
 import {
   dateInLatakia,
   initialMonth,
-  numbers,
-  syp,
   timeInLatakia,
   type HallDetails,
   type LoadState,
@@ -25,17 +31,14 @@ import {
 import './hallDetails.css';
 import { useHallResource } from './useHallResource';
 
-const dateLabel = new Intl.DateTimeFormat('ar-SY', {
-  dateStyle: 'long',
-  timeZone: 'UTC',
-});
-
 type Props = {
   hallId: string;
   details: LoadState<HallDetails | null>;
 };
 
 export function HallDetailsView({ hallId, details }: Props) {
+  const { locale, copy } = useLocale();
+  const text = copy.details;
   const today = dateInLatakia();
   const [search, setSearch] = useSearchParams();
   const [selectedTime, setSelectedTime] = useState(() => search.get('time'));
@@ -47,6 +50,10 @@ export function HallDetailsView({ hallId, details }: Props) {
     ? initialMonth(today, requestedDate)
     : browsedMonth;
   const { session } = useAuth();
+  const dateLabel = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-SY' : 'en', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  });
   const hall = details.status === 'ready' ? details.data : null;
   const loadDays = useCallback(
     (signal: AbortSignal) =>
@@ -116,14 +123,18 @@ export function HallDetailsView({ hallId, details }: Props) {
         to="/halls"
         className="text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
       >
-        <ArrowLeft aria-hidden="true" className="size-4 rotate-180" /> العودة
-        إلى القاعات
+        {locale === 'ar' ? (
+          <ArrowLeft aria-hidden="true" className="size-4 rotate-180" />
+        ) : (
+          <ArrowLeft aria-hidden="true" className="size-4" />
+        )}
+        {text.back}
       </Link>
 
       <header className="hall-details-banner bg-midnight text-ivory relative isolate overflow-hidden rounded-card px-card py-9 sm:py-14">
         <div className="bg-gold-champagne mb-5 h-px w-16" aria-hidden="true" />
         <h1 className="text-4xl leading-tight font-bold text-balance sm:text-6xl">
-          {hall?.name ?? 'تفاصيل القاعة'}
+          {hall ? <bdi>{hall.name}</bdi> : text.title}
         </h1>
         {hall && (
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
@@ -132,14 +143,15 @@ export function HallDetailsView({ hallId, details }: Props) {
                 aria-hidden="true"
                 className="text-gold-champagne size-5"
               />
-              {hall.location}
+              <bdi>{hall.location}</bdi>
             </p>
             <p className="flex items-center gap-2">
               <Users
                 aria-hidden="true"
                 className="text-gold-champagne size-5"
               />
-              السعة: {numbers.format(hall.capacity)} ضيف
+              {text.capacity}: {formatNumber(hall.capacity, locale)}{' '}
+              {text.guest}
             </p>
           </div>
         )}
@@ -147,31 +159,28 @@ export function HallDetailsView({ hallId, details }: Props) {
 
       {details.status === 'loading' && (
         <div className="space-y-3">
-          <LoadingSpinner
-            label="جارٍ تحميل تفاصيل القاعة"
-            className="text-navy"
-          />
+          <LoadingSpinner label={text.loading} className="text-navy" />
           <Skeleton className="aspect-[16/7]" />
         </div>
       )}
       {details.status === 'error' && (
         <ErrorState
-          title="تعذّر تحميل تفاصيل القاعة"
+          title={text.error}
           action={
             <Button variant="outline" onClick={details.retry}>
-              إعادة المحاولة
+              {text.retry}
             </Button>
           }
         />
       )}
       {details.status === 'unavailable' && (
         <p className="border-gold/40 bg-surface text-muted rounded-control border px-4 py-3">
-          تفاصيل القاعة غير متاحة حالياً.
+          {text.unavailable}
         </p>
       )}
       {details.status === 'ready' && !hall && (
         <p className="border-gold/40 bg-surface text-muted rounded-control border px-4 py-3">
-          لم يتم العثور على القاعة.
+          {text.notFound}
         </p>
       )}
 
@@ -186,14 +195,16 @@ export function HallDetailsView({ hallId, details }: Props) {
           {hall && (
             <>
               <section className="scroll-reveal border-border bg-surface rounded-card border p-card">
-                <h2 className="text-midnight text-3xl font-bold">عن القاعة</h2>
+                <h2 className="text-midnight text-3xl font-bold">
+                  {text.about}
+                </h2>
                 <p className="text-muted mt-3 leading-8 whitespace-pre-line">
-                  {hall.description}
+                  <bdi>{hall.description}</bdi>
                 </p>
               </section>
               <section className="scroll-reveal border-border bg-surface rounded-card border p-card">
                 <h2 className="text-midnight text-3xl font-bold">
-                  الخدمات الإضافية
+                  {text.services}
                 </h2>
                 {hall.services.length ? (
                   <dl className="divide-border mt-3 divide-y">
@@ -202,17 +213,17 @@ export function HallDetailsView({ hallId, details }: Props) {
                         key={service.id}
                         className="flex flex-wrap justify-between gap-x-5 gap-y-1 py-3"
                       >
-                        <dt>{service.name}</dt>
+                        <dt>
+                          <bdi>{service.name}</bdi>
+                        </dt>
                         <dd className="text-navy font-bold">
-                          <bdi>{syp.format(service.priceSyp)}</bdi>
+                          <bdi>{formatCurrency(service.priceSyp, locale)}</bdi>
                         </dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
-                  <p className="text-muted mt-3">
-                    لا توجد خدمات إضافية منشورة.
-                  </p>
+                  <p className="text-muted mt-3">{text.noServices}</p>
                 )}
               </section>
             </>
@@ -232,7 +243,7 @@ export function HallDetailsView({ hallId, details }: Props) {
           {date && (
             <fieldset className="border-gold/40 bg-surface rounded-card border p-card">
               <legend className="text-midnight px-2 text-xl font-bold">
-                أوقات بدء المناسبة
+                {text.startTimes}
               </legend>
               {times.length ? (
                 <div className="flex flex-wrap gap-2">
@@ -253,9 +264,7 @@ export function HallDetailsView({ hallId, details }: Props) {
                   ))}
                 </div>
               ) : (
-                <p className="text-muted">
-                  لا توجد أوقات بدء منشورة لهذا اليوم.
-                </p>
+                <p className="text-muted">{text.noStartTimes}</p>
               )}
             </fieldset>
           )}
@@ -274,32 +283,32 @@ export function HallDetailsView({ hallId, details }: Props) {
                 id="hall-booking-title"
                 className="text-midnight text-3xl font-bold"
               >
-                ملخص الحجز
+                {text.bookingSummary}
               </h2>
             </div>
             <dl className="text-muted border-border my-4 space-y-3 border-y py-4">
               <div className="flex justify-between gap-3">
-                <dt>السعر الأساسي</dt>
+                <dt>{text.basePrice}</dt>
                 <dd className="text-midnight text-end font-bold">
                   {hall ? (
-                    <bdi>{syp.format(hall.basePriceSyp)}</bdi>
+                    <bdi>{formatCurrency(hall.basePriceSyp, locale)}</bdi>
                   ) : (
-                    'غير متاح'
+                    text.unavailableValue
                   )}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt>التاريخ</dt>
+                <dt>{text.date}</dt>
                 <dd className="text-midnight text-end font-bold">
                   {date
                     ? dateLabel.format(new Date(`${date}T00:00:00Z`))
-                    : 'لم يُحدّد'}
+                    : text.noDate}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt>وقت البدء</dt>
+                <dt>{text.startTime}</dt>
                 <dd className="text-midnight text-end font-bold">
-                  {time ? <bdi>{time.label}</bdi> : 'لم يُحدّد'}
+                  {time ? <bdi>{time.label}</bdi> : text.noDate}
                 </dd>
               </div>
             </dl>
@@ -308,23 +317,28 @@ export function HallDetailsView({ hallId, details }: Props) {
                 to={bookingTo}
                 className="gold-shimmer bg-gold-royal text-midnight hover:bg-gold-champagne inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control px-4 font-bold transition-colors"
               >
-                احجز القاعة <ArrowLeft aria-hidden="true" className="size-4" />
+                {text.book}{' '}
+                {locale === 'ar' ? (
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                ) : (
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                )}
               </Link>
             ) : (
               <Button disabled fullWidth className="min-h-12">
-                احجز القاعة
+                {text.book}
               </Button>
             )}
             <p className="text-muted mt-3 text-sm leading-6">
               {calendar.status !== 'ready'
-                ? 'يلزم تأكيد التوافر قبل الحجز.'
+                ? text.availabilityPending
                 : !date || !time
-                  ? 'اختر تاريخاً ووقت بدء متاحين.'
+                  ? text.chooseDateTime
                   : !canProceed
-                    ? 'تسجيل الدخول غير متاح حالياً.'
+                    ? text.loginUnavailable
                     : session.status === 'anonymous'
-                      ? 'سيُطلب منك تسجيل الدخول للمتابعة.'
-                      : 'يُعاد التحقق من التوافر قبل تأكيد الحجز.'}
+                      ? text.loginRequired
+                      : text.recheck}
             </p>
           </Card>
         </aside>

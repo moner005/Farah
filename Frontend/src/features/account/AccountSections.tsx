@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { dashboardRoutes } from '@/app/dashboardRoutes';
 import { Badge, Button, Card, LoadingSpinner } from '@/components/ui';
 import { useAuth } from '@/features/auth/session';
+import type { Locale } from '@/i18n/messages';
+import { getMessages } from '@/i18n/messages';
 import type { OwnerApplicationState } from './useOwnerApplication';
 
 export function AccountBanner({
@@ -35,19 +37,21 @@ export function AccountBanner({
 }
 
 const applicationStatuses = {
-  PENDING: { label: 'قيد المراجعة', variant: 'warning' },
-  APPROVED: { label: 'مقبول', variant: 'success' },
-  REJECTED: { label: 'مرفوض', variant: 'danger' },
+  PENDING: { label: 'pending', variant: 'warning' },
+  APPROVED: { label: 'approved', variant: 'success' },
+  REJECTED: { label: 'rejected', variant: 'danger' },
 } as const;
 
 export function ApplicationStatus({
   state,
   refresh,
   showApplyLink = false,
+  locale = 'ar',
 }: {
   state: OwnerApplicationState;
   refresh: () => void;
   showApplyLink?: boolean;
+  locale?: Locale;
 }) {
   const { session } = useAuth();
   const role =
@@ -56,62 +60,62 @@ export function ApplicationStatus({
   const decision = application ? applicationStatuses[application.status] : null;
   const verifyingRole =
     application?.status === 'APPROVED' && role === 'CUSTOMER';
+  const text = getMessages(locale).application;
 
   return (
     <Card variant="outlined" className="scroll-reveal border-gold/35">
-      <section aria-label="حالة طلب الانضمام">
+      <section aria-label={text.statusTitle}>
         <div className="flex items-center gap-3">
           <ClipboardList
             aria-hidden="true"
             className="text-gold-dark size-6 shrink-0"
           />
           <h2 className="text-midnight text-3xl font-bold">
-            حالة طلب الانضمام
+            {text.statusTitle}
           </h2>
         </div>
         {state.status === 'loading' && (
-          <LoadingSpinner
-            label="جارٍ تحميل حالة الطلب"
-            className="text-navy mt-4"
-          />
+          <LoadingSpinner label={text.loading} className="text-navy mt-4" />
         )}
         {state.status === 'guest' && (
-          <p className="text-muted mt-3">سجّل الدخول لمتابعة حالة طلبك.</p>
+          <p className="text-muted mt-3">{text.guest}</p>
         )}
         {state.status === 'forbidden' && (
           <p role="status" className="text-muted mt-3">
-            متابعة طلبات الانضمام غير متاحة لهذا الحساب.
+            {text.forbidden}
           </p>
         )}
         {state.status === 'error' && (
           <div className="mt-4 space-y-3">
             <p role="alert" className="text-danger">
-              تعذّر تحميل حالة الطلب.
+              {text.error}
             </p>
             <Button variant="outline" size="sm" onClick={state.retry}>
-              إعادة المحاولة
+              {text.retry}
             </Button>
           </div>
         )}
         {application && decision && (
           <dl className="mt-4 space-y-3">
             <div>
-              <dt className="text-muted text-sm">حالة الطلب</dt>
+              <dt className="text-muted text-sm">{text.status}</dt>
               <dd className="mt-1">
-                <Badge variant={decision.variant}>{decision.label}</Badge>
+                <Badge variant={decision.variant}>{text[decision.label]}</Badge>
               </dd>
             </div>
             <div>
-              <dt className="text-muted text-sm">اسم القاعة</dt>
+              <dt className="text-muted text-sm">{text.hallName}</dt>
               <dd className="font-bold wrap-anywhere">
-                {application.hallName}
+                <bdi>{application.hallName}</bdi>
               </dd>
             </div>
             {application.status === 'REJECTED' && application.reason && (
               <div>
-                <dt className="text-danger font-bold">سبب الرفض</dt>
+                <dt className="text-danger font-bold">
+                  {text.rejectionReason}
+                </dt>
                 <dd className="text-muted mt-1 leading-7 whitespace-pre-wrap wrap-anywhere">
-                  {application.reason}
+                  <bdi>{application.reason}</bdi>
                 </dd>
               </div>
             )}
@@ -119,20 +123,20 @@ export function ApplicationStatus({
         )}
         {state.status === 'ready' && !application && (
           <div className="mt-3">
-            <p className="text-muted">لا يوجد طلب انضمام لهذا الحساب.</p>
+            <p className="text-muted">{text.noApplication}</p>
             {showApplyLink && role === 'CUSTOMER' && (
               <Link
                 to="/apply"
                 className="text-navy inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline"
               >
-                قدّم طلب انضمام
+                {text.apply}
               </Link>
             )}
           </div>
         )}
         {verifyingRole && (
           <p role="status" className="text-muted mt-3">
-            تم قبول طلبك. حدّث الحالة للتحقق من صلاحية لوحة القاعة.
+            {text.verifyApproval}
           </p>
         )}
         {(application?.status === 'PENDING' || verifyingRole) && (
@@ -142,7 +146,7 @@ export function ApplicationStatus({
             onClick={refresh}
             className="mt-4"
           >
-            تحديث حالة الطلب
+            {text.refresh}
           </Button>
         )}
         {role === 'HALL_OWNER' && (
@@ -150,7 +154,9 @@ export function ApplicationStatus({
             to={dashboardRoutes.HALL_OWNER.path}
             className="gold-shimmer bg-gold-royal text-midnight hover:bg-gold-champagne mt-4 inline-flex min-h-11 items-center rounded-control px-4 font-bold transition-colors"
           >
-            {dashboardRoutes.HALL_OWNER.label}
+            {locale === 'ar'
+              ? dashboardRoutes.HALL_OWNER.label
+              : 'Hall owner dashboard'}
           </Link>
         )}
       </section>

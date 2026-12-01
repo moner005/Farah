@@ -11,9 +11,10 @@ import {
   LoadingSpinner,
   Skeleton,
 } from '@/components/ui';
+import { useLocale } from '@/i18n/useLocale';
+import { formatNumber } from '@/i18n/messages';
 import { HallCard } from '@/features/halls/HallCard';
 import { hallCardProps } from '@/features/halls/hallPresentation';
-import { numbers } from '@/features/halls/hallDetails';
 import { useHallResource } from '@/features/halls/useHallResource';
 
 function filterNumber(value: string) {
@@ -23,6 +24,8 @@ function filterNumber(value: string) {
 }
 
 export function HallsPage() {
+  const { locale, copy } = useLocale();
+  const text = copy.halls;
   const [params, setParams] = useSearchParams();
   const query = (params.get('q') ?? '').trim().slice(0, 200);
   const [price, setPrice] = useState('');
@@ -64,7 +67,7 @@ export function HallsPage() {
           <CalendarDays aria-hidden="true" className="size-5" />
         </span>
         <h1 className="text-midnight text-4xl leading-tight font-bold sm:text-5xl">
-          قاعات الأفراح
+          {text.title}
         </h1>
         <Card variant="outlined" className="mt-5">
           <form
@@ -75,18 +78,19 @@ export function HallsPage() {
               key={query}
               type="search"
               name="q"
-              label="ابحث باسم القاعة أو الموقع"
+              label={text.searchLabel}
               defaultValue={query}
               maxLength={200}
             />
             <Button type="submit" size="lg">
-              <Search aria-hidden="true" className="size-4 shrink-0" /> بحث
+              <Search aria-hidden="true" className="size-4 shrink-0" />{' '}
+              {text.search}
             </Button>
           </form>
           <fieldset className="border-border mt-5 grid min-w-0 items-end gap-3 border-t pt-4 sm:grid-cols-[repeat(2,minmax(0,1fr))_auto]">
-            <legend className="sr-only">تصفية القاعات</legend>
+            <legend className="sr-only">{text.filters}</legend>
             <Input
-              label="أعلى سعر بالليرة السورية"
+              label={text.maxPrice}
               type="number"
               min={0}
               step={1}
@@ -94,7 +98,7 @@ export function HallsPage() {
               onChange={(event) => setPrice(event.currentTarget.value)}
             />
             <Input
-              label="أقل سعة للضيوف"
+              label={text.minCapacity}
               type="number"
               min={0}
               step={1}
@@ -106,22 +110,19 @@ export function HallsPage() {
               onClick={reset}
               disabled={!price && !capacity && !query}
             >
-              مسح البحث والتصفية
+              {text.clearFilters}
             </Button>
           </fieldset>
         </Card>
       </Card>
 
       <section
-        aria-label="نتائج البحث عن القاعات"
+        aria-label={text.resultsLabel}
         aria-busy={halls.status === 'loading'}
       >
         {halls.status === 'loading' && (
           <>
-            <LoadingSpinner
-              label="جارٍ تحميل القاعات"
-              className="text-navy mb-4"
-            />
+            <LoadingSpinner label={text.loading} className="text-navy mb-4" />
             <div
               aria-hidden="true"
               className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
@@ -134,10 +135,10 @@ export function HallsPage() {
         )}
         {halls.status === 'error' && (
           <ErrorState
-            title="تعذّر تحميل القاعات"
+            title={text.error}
             action={
               <Button variant="outline" onClick={halls.retry}>
-                إعادة المحاولة
+                {text.retry}
               </Button>
             }
           />
@@ -146,7 +147,7 @@ export function HallsPage() {
           (results.length ? (
             <>
               <p role="status" className="text-muted mb-4">
-                {numbers.format(results.length)} من القاعات
+                {formatNumber(results.length, locale)} {text.results}
               </p>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {results.map((hall) => (
@@ -158,15 +159,11 @@ export function HallsPage() {
             </>
           ) : (
             <EmptyState
-              title={
-                query || price || capacity
-                  ? 'لا توجد قاعات تطابق بحثك'
-                  : 'لا توجد قاعات منشورة حالياً'
-              }
+              title={query || price || capacity ? text.noMatch : text.none}
               action={
                 query || price || capacity ? (
                   <Button variant="outline" onClick={reset}>
-                    مسح البحث والتصفية
+                    {text.clearFilters}
                   </Button>
                 ) : undefined
               }

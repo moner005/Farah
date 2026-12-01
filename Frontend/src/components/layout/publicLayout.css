@@ -50,6 +50,76 @@
   content: '';
 }
 
+.language-flag {
+  display: inline-grid;
+  flex: none;
+  width: 1.25rem;
+  height: 0.875rem;
+  place-items: center;
+  border-radius: 0.125rem;
+  box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 20%, transparent);
+}
+
+.language-flag-en {
+  background:
+    linear-gradient(90deg, transparent 43%, #c8102e 43% 57%, transparent 57%),
+    linear-gradient(transparent 40%, #c8102e 40% 60%, transparent 60%),
+    linear-gradient(90deg, transparent 39%, white 39% 61%, transparent 61%),
+    linear-gradient(transparent 34%, white 34% 66%, transparent 66%),
+    linear-gradient(
+        to bottom left,
+        transparent 48%,
+        #c8102e 48% 55%,
+        transparent 55%
+      )
+      top left / 50% 50% no-repeat,
+    linear-gradient(
+        to bottom right,
+        transparent 45%,
+        #c8102e 45% 52%,
+        transparent 52%
+      )
+      top right / 50% 50% no-repeat,
+    linear-gradient(
+        to bottom right,
+        transparent 48%,
+        #c8102e 48% 55%,
+        transparent 55%
+      )
+      bottom left / 50% 50% no-repeat,
+    linear-gradient(
+        to bottom left,
+        transparent 45%,
+        #c8102e 45% 52%,
+        transparent 52%
+      )
+      bottom right / 50% 50% no-repeat,
+    linear-gradient(
+      to bottom left,
+      transparent 44%,
+      white 44% 56%,
+      transparent 56%
+    ),
+    linear-gradient(
+      to bottom right,
+      transparent 44%,
+      white 44% 56%,
+      transparent 56%
+    ),
+    #012169;
+}
+
+.language-flag-ar {
+  color: #ce1126;
+  background: linear-gradient(
+    #007a3d 33.33%,
+    white 33.33% 66.67%,
+    black 66.67%
+  );
+  font: 0.25rem / 1 system-ui;
+  direction: ltr;
+}
+
 @media (width >= 64rem) {
   .public-nav-link[aria-current='page']::after {
     inset-block: auto 0.28rem;

@@ -6,13 +6,16 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { dashboardForRole } from '@/app/dashboardRoutes';
 import { useAuth } from '@/features/auth/session';
 import { cn } from '@/utils/cn';
+import { useLocale } from '@/i18n/useLocale';
 
-import { publicNavigation } from './publicNavigation';
+import { LanguagePicker } from './LanguagePicker';
+import { getPublicNavigation } from './publicNavigation';
 
 export function PublicNavbar({ overHero }: { overHero: boolean }) {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { locale, copy } = useLocale();
   const [scrolled, setScrolled] = useState(() => window.scrollY > 16);
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -50,18 +53,25 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
   }, [menuOpen]);
 
   const authenticated = session.status === 'authenticated';
-  const links = [...publicNavigation];
+  const links = [...getPublicNavigation(locale)];
   if (authenticated) {
     links.push(
-      { to: '/reservations', label: 'حجوزاتي' },
-      { to: '/profile', label: 'الملف الشخصي' },
+      { to: '/reservations', label: copy.common.bookings },
+      { to: '/profile', label: copy.common.profile },
     );
     const dashboard = dashboardForRole(session.user.role);
-    if (dashboard) links.push({ to: dashboard.path, label: dashboard.label });
+    if (dashboard)
+      links.push({
+        to: dashboard.path,
+        label:
+          session.user.role === 'HALL_OWNER'
+            ? copy.common.ownerDashboard
+            : copy.common.adminDashboard,
+      });
   } else if (session.status !== 'loading') {
     links.push(
-      { to: '/register', label: 'إنشاء حساب' },
-      { to: '/login', label: 'تسجيل الدخول' },
+      { to: '/register', label: copy.common.register },
+      { to: '/login', label: copy.common.login },
     );
   }
 
@@ -101,7 +111,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
       >
         <Link
           to="/"
-          aria-label="فرح، الرئيسية"
+          aria-label={copy.common.brandHome}
           onClick={() => setMenuOpen(false)}
           className={cn(
             'shrink-0 rounded-sm',
@@ -119,7 +129,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
           type="button"
           aria-expanded={menuOpen}
           aria-controls="public-navigation"
-          aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+          aria-label={menuOpen ? copy.common.closeMenu : copy.common.openMenu}
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
             'grid size-11 place-items-center rounded-control border border-current lg:hidden',
@@ -131,7 +141,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
         <nav
           id="public-navigation"
           data-open={menuOpen}
-          aria-label="التنقل الرئيسي"
+          aria-label={copy.common.mainNavigation}
           className={cn(
             'public-nav-panel absolute inset-x-page top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-auto rounded-card border border-gold/35 bg-ivory p-2 shadow-dialog lg:static lg:flex lg:max-h-none lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-4 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
             menuOpen ? 'flex' : 'hidden',
@@ -165,6 +175,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
               {label}
             </NavLink>
           ))}
+          <LanguagePicker transparent={transparent} />
           {authenticated && (
             <button
               type="button"
@@ -180,7 +191,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
                   : 'hover:text-gold-dark',
               )}
             >
-              تسجيل الخروج
+              {copy.common.logout}
             </button>
           )}
         </nav>

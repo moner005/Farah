@@ -1,34 +1,42 @@
-import { ArrowLeft, CalendarDays, CircleCheck, MapPin } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  CircleCheck,
+  MapPin,
+} from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Container } from '@/components/ui/Container';
+import { formatNumber } from '@/i18n/messages';
+import { useLocale } from '@/i18n/useLocale';
 import { RoyalDivider } from '@/components/ui/RoyalDivider';
 import { FeaturedHalls } from '@/features/halls/FeaturedHalls';
 import { HomePage } from './HomePage';
 import './home.css';
 
-const steps = [
-  {
-    number: '١',
-    title: 'اختر قاعتك',
-    description: 'تصفّح القاعات واختر القاعة التي تناسب احتفالك.',
-    Icon: MapPin,
-  },
-  {
-    number: '٢',
-    title: 'حدد موعدك وخدماتك',
-    description: 'اختر تاريخاً متاحاً وأضف الخدمات التي تحتاجها.',
-    Icon: CalendarDays,
-  },
-  {
-    number: '٣',
-    title: 'أكّد حجزك',
-    description: 'راجع الموعد والخدمات والتكلفة قبل تأكيد الحجز.',
-    Icon: CircleCheck,
-  },
-];
-
 function HowItWorks() {
+  const { copy, locale } = useLocale();
+  const steps = [
+    {
+      number: 1,
+      title: copy.home.stepChoose,
+      description: copy.home.stepChooseDescription,
+      Icon: MapPin,
+    },
+    {
+      number: 2,
+      title: copy.home.stepDate,
+      description: copy.home.stepDateDescription,
+      Icon: CalendarDays,
+    },
+    {
+      number: 3,
+      title: copy.home.stepConfirm,
+      description: copy.home.stepConfirmDescription,
+      Icon: CircleCheck,
+    },
+  ];
   return (
     <section
       aria-labelledby="how-it-works-title"
@@ -42,7 +50,7 @@ function HowItWorks() {
             id="how-it-works-title"
             className="text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
           >
-            كيف تبدأ فرحتك؟
+            {copy.home.howTitle}
           </h2>
         </div>
         <ol
@@ -51,7 +59,7 @@ function HowItWorks() {
         >
           {steps.map(({ number, title, description, Icon }) => (
             <li
-              key={title}
+              key={number}
               data-reveal="up"
               className="home-step relative grid grid-cols-[auto_1fr] items-start gap-x-5 gap-y-6 md:grid-cols-1 md:pe-8 lg:pe-14"
             >
@@ -61,7 +69,7 @@ function HowItWorks() {
               >
                 <Icon className="size-6" />
                 <span className="home-step-number absolute grid place-items-center rounded-full font-bold">
-                  {number}
+                  {formatNumber(number, locale)}
                 </span>
               </span>
               <div>
@@ -81,6 +89,7 @@ function HowItWorks() {
 }
 
 function HallOwnerSection() {
+  const { copy, locale } = useLocale();
   return (
     <section
       aria-labelledby="hall-owner-title"
@@ -101,18 +110,22 @@ function HallOwnerSection() {
               id="hall-owner-title"
               className="text-ivory text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
             >
-              هل تمتلك قاعة أفراح؟
+              {copy.home.ownerTitle}
             </h2>
             <p className="text-ivory/90 mt-4 max-w-md text-lg leading-8">
-              قدّم طلب انضمام لعرض قاعتك على فرح.
+              {copy.home.ownerDescription}
             </p>
           </div>
           <Link
             to="/apply"
             className="home-cta gold-shimmer bg-gold-royal text-midnight hover:bg-gold-champagne inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-control px-6 font-bold duration-(--motion-base) ease-luxury focus-visible:outline-gold-champagne"
           >
-            سجّل قاعتك
-            <ArrowLeft aria-hidden="true" className="size-4" />
+            {copy.common.apply}
+            {locale === 'ar' ? (
+              <ArrowLeft aria-hidden="true" className="size-4" />
+            ) : (
+              <ArrowRight aria-hidden="true" className="size-4" />
+            )}
           </Link>
         </div>
       </Container>

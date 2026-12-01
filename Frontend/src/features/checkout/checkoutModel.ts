@@ -1,4 +1,5 @@
 // UI data supplied by a verified API adapter once the booking contracts exist.
+import type { Locale } from '@/i18n/messages';
 export type CheckoutSelection = { hallId: string; date: string; time: string };
 export type CheckoutContact = { name: string; email: string; phone: string };
 
@@ -36,21 +37,14 @@ export type CheckoutState<T> =
   | { status: 'error'; retry: () => void; conflict?: boolean }
   | { status: 'ready'; data: T };
 
-const dateLabel = new Intl.DateTimeFormat('ar-SY', {
-  dateStyle: 'long',
-  timeZone: 'UTC',
-});
-
-const syp = new Intl.NumberFormat('ar-SY', {
-  style: 'currency',
-  currency: 'SYP',
-});
-
-export function formatSyp(amount: number) {
-  return syp.format(amount);
+export function formatSyp(amount: number, locale: Locale = 'ar') {
+  return new Intl.NumberFormat(locale === 'ar' ? 'ar-SY' : 'en', {
+    style: 'currency',
+    currency: 'SYP',
+  }).format(amount);
 }
 
-export function formatCheckoutDate(date: string) {
+export function formatCheckoutDate(date: string, locale: Locale = 'ar') {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const value = new Date(`${date}T00:00:00Z`);
   if (
@@ -58,7 +52,10 @@ export function formatCheckoutDate(date: string) {
     value.toISOString().slice(0, 10) !== date
   )
     return null;
-  return dateLabel.format(value);
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-SY' : 'en', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(value);
 }
 
 export function readCheckoutSelection(

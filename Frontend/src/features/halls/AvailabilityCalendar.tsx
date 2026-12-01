@@ -1,24 +1,39 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, ErrorState, LoadingSpinner } from '@/components/ui';
+import { useLocale } from '@/i18n/useLocale';
+import { formatNumber } from '@/i18n/messages';
 import { cn } from '@/utils/cn';
 import {
   civilDate,
   dateKey,
-  numbers,
   type LoadState,
   type MonthAvailability,
 } from './hallDetails';
 
-const monthFormat = new Intl.DateTimeFormat('ar-SY', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-const dayFormat = new Intl.DateTimeFormat('ar-SY', {
-  dateStyle: 'full',
-  timeZone: 'UTC',
-});
-const weekdays = [
+const statusStyles = {
+  available: {
+    label: 'available',
+    color: 'border-success bg-success/10 text-success-strong',
+  },
+  booked: {
+    label: 'booked',
+    color: 'border-danger/30 bg-danger-soft text-danger',
+  },
+  blocked: {
+    label: 'blocked',
+    color: 'border-gold bg-warning-tint/40 text-warning-text',
+  },
+  past: {
+    label: 'past',
+    color: 'border-border bg-ivory text-muted line-through',
+  },
+  unknown: {
+    label: 'unknown',
+    color: 'border-border border-dashed text-muted',
+  },
+} as const;
+type CalendarStatus = keyof typeof statusStyles;
+const arabicWeekdays = [
   'الأحد',
   'الاثنين',
   'الثلاثاء',
@@ -27,30 +42,7 @@ const weekdays = [
   'الجمعة',
   'السبت',
 ];
-const shortWeekdays = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
-
-const statusStyles = {
-  available: {
-    label: 'متاح',
-    color: 'border-success bg-success/10 text-success-strong',
-  },
-  booked: {
-    label: 'محجوز',
-    color: 'border-danger/30 bg-danger-soft text-danger',
-  },
-  blocked: {
-    label: 'مغلق',
-    color: 'border-gold bg-warning-tint/40 text-warning-text',
-  },
-  past: {
-    label: 'مضى',
-    color: 'border-border bg-ivory text-muted line-through',
-  },
-  unknown: {
-    label: 'غير مؤكد',
-    color: 'border-border border-dashed text-muted',
-  },
-};
+const arabicShortWeekdays = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
 
 type Props = {
   month: string;
@@ -69,6 +61,39 @@ export function AvailabilityCalendar({
   onMonthChange,
   onSelect,
 }: Props) {
+  const { locale, copy } = useLocale();
+  const text = copy.calendar;
+  const localeTag = locale === 'ar' ? 'ar-SY' : 'en';
+  const monthFormat = new Intl.DateTimeFormat(localeTag, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  const dayFormat = new Intl.DateTimeFormat(localeTag, {
+    dateStyle: 'full',
+    timeZone: 'UTC',
+  });
+  const weekdayFull = new Intl.DateTimeFormat(localeTag, {
+    weekday: 'long',
+    timeZone: 'UTC',
+  });
+  const weekdayShort = new Intl.DateTimeFormat(localeTag, {
+    weekday: 'short',
+    timeZone: 'UTC',
+  });
+  const weekdays = Array.from({ length: 7 }, (_, index) => {
+    if (locale === 'ar') {
+      return {
+        full: arabicWeekdays[index]!,
+        short: arabicShortWeekdays[index]!,
+      };
+    }
+    const weekdayDate = civilDate(2023, 0, index + 1);
+    return {
+      full: weekdayFull.format(weekdayDate),
+      short: weekdayShort.format(weekdayDate),
+    };
+  });
   const first = new Date(`${month}T00:00:00Z`);
   const year = first.getUTCFullYear();
   const monthIndex = first.getUTCMonth();
@@ -86,17 +111,21 @@ export function AvailabilityCalendar({
       className="border-gold/40 bg-surface shadow-card rounded-card border p-3 sm:p-card"
     >
       <h2 id="hall-calendar-title" className="text-midnight text-3xl font-bold">
-        تقويم التوافر
+        {text.title}
       </h2>
       <div className="mt-4 flex items-center justify-between gap-2">
         <Button
           variant="outline"
           className="size-11 shrink-0 px-0!"
-          aria-label="الشهر السابق"
+          aria-label={text.previous}
           disabled={previous.slice(0, 7) < today.slice(0, 7)}
           onClick={() => onMonthChange(previous)}
         >
-          <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+          {locale === 'ar' ? (
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+          ) : (
+            <ChevronLeft aria-hidden="true" className="size-5 shrink-0" />
+          )}
         </Button>
         <p role="status" className="text-midnight text-center font-bold">
           {monthFormat.format(first)}
@@ -104,11 +133,15 @@ export function AvailabilityCalendar({
         <Button
           variant="outline"
           className="size-11 shrink-0 px-0!"
-          aria-label="الشهر التالي"
+          aria-label={text.next}
           disabled={!next}
           onClick={() => next && onMonthChange(next)}
         >
-          <ChevronLeft aria-hidden="true" className="size-5 shrink-0" />
+          {locale === 'ar' ? (
+            <ChevronLeft aria-hidden="true" className="size-5 shrink-0" />
+          ) : (
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+          )}
         </Button>
       </div>
       <table
@@ -117,14 +150,14 @@ export function AvailabilityCalendar({
       >
         <thead>
           <tr>
-            {weekdays.map((day, index) => (
+            {weekdays.map((day) => (
               <th
                 scope="col"
                 className="text-muted pb-2 text-xs font-medium sm:text-sm"
-                key={day}
+                key={day.full}
               >
-                <span className="sr-only">{day}</span>
-                <span aria-hidden="true">{shortWeekdays[index]}</span>
+                <span className="sr-only">{day.full}</span>
+                <span aria-hidden="true">{day.short}</span>
               </th>
             ))}
           </tr>
@@ -134,21 +167,22 @@ export function AvailabilityCalendar({
             <tr key={week}>
               {weekdays.map((weekday, column) => {
                 const number = week * 7 + column - offset + 1;
-                if (number < 1 || number > days) return <td key={weekday} />;
+                if (number < 1 || number > days)
+                  return <td key={weekday.full} />;
                 const date = civilDate(year, monthIndex, number);
                 const key = dateKey(date);
                 const entry =
                   state.status === 'ready' ? state.data[key] : undefined;
-                const status =
+                const status: CalendarStatus =
                   entry?.status === 'booked'
                     ? 'booked'
                     : key < today
                       ? 'past'
                       : (entry?.status ?? 'unknown');
                 const style = statusStyles[status];
-                const label = `${dayFormat.format(date)}، ${style.label}`;
+                const label = `${dayFormat.format(date)}${locale === 'ar' ? '، ' : ', '}${text[style.label]}`;
                 return (
-                  <td key={weekday}>
+                  <td key={weekday.full}>
                     {status === 'available' ? (
                       <button
                         type="button"
@@ -160,7 +194,7 @@ export function AvailabilityCalendar({
                           style.color,
                         )}
                       >
-                        {numbers.format(number)}
+                        {formatNumber(number, locale)}
                       </button>
                     ) : (
                       <span
@@ -169,7 +203,9 @@ export function AvailabilityCalendar({
                           style.color,
                         )}
                       >
-                        <span aria-hidden="true">{numbers.format(number)}</span>
+                        <span aria-hidden="true">
+                          {formatNumber(number, locale)}
+                        </span>
                         <span className="sr-only">{label}</span>
                       </span>
                     )}
@@ -181,7 +217,7 @@ export function AvailabilityCalendar({
         </tbody>
       </table>
       <ul
-        aria-label="حالات الأيام"
+        aria-label={text.legend}
         className="mt-4 flex flex-wrap gap-x-4 gap-y-2"
       >
         {Object.values(statusStyles).map(({ label, color }) => (
@@ -193,33 +229,29 @@ export function AvailabilityCalendar({
               aria-hidden="true"
               className={cn('size-3 rounded-sm border', color)}
             />
-            {label}
+            {text[label]}
           </li>
         ))}
       </ul>
       <div className="mt-5">
         {state.status === 'unavailable' && (
-          <p className="text-muted text-sm">
-            التوافر غير مؤكد حالياً. لا يمكن اختيار موعد.
-          </p>
+          <p className="text-muted text-sm">{text.unavailable}</p>
         )}
         {state.status === 'loading' && (
-          <LoadingSpinner label="جارٍ تحميل التوافر" className="text-navy" />
+          <LoadingSpinner label={text.loading} className="text-navy" />
         )}
         {state.status === 'error' && (
           <ErrorState
-            title="تعذّر تحميل التوافر"
+            title={text.error}
             action={
               <Button variant="outline" onClick={state.retry}>
-                إعادة المحاولة
+                {text.retry}
               </Button>
             }
           />
         )}
         {state.status === 'ready' && !Object.keys(state.data).length && (
-          <p className="text-muted text-sm">
-            لا توجد مواعيد منشورة لهذا الشهر.
-          </p>
+          <p className="text-muted text-sm">{text.none}</p>
         )}
       </div>
     </section>

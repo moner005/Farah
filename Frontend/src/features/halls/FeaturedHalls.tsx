@@ -1,4 +1,4 @@
-import { ArrowLeft, ImageOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImageOff } from 'lucide-react';
 import { Link } from 'react-router';
 import { RoyalDivider } from '@/components/ui/RoyalDivider';
 import {
@@ -9,6 +9,7 @@ import {
 } from '@/components/ui';
 import { HallCard, type HallCardProps } from './HallCard';
 import { hallsApi } from '@/api/halls';
+import { useLocale } from '@/i18n/useLocale';
 import { hallCardProps } from './hallPresentation';
 import { useHallResource } from './useHallResource';
 
@@ -28,15 +29,16 @@ function FeaturedNotice({ children }: { children: string }) {
 }
 
 function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
+  const { copy } = useLocale();
   switch (state.status) {
     case 'unavailable':
-      return <FeaturedNotice>عرض القاعات غير متاح حالياً.</FeaturedNotice>;
+      return <FeaturedNotice>{copy.home.unavailable}</FeaturedNotice>;
     case 'loading':
       return (
         <div>
           <LoadingSpinner
             className="text-navy mb-4"
-            label="جارٍ تحميل القاعات"
+            label={copy.home.loading}
           />
           <div
             aria-hidden="true"
@@ -51,14 +53,14 @@ function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
     case 'error':
       return (
         <ErrorState
-          title="تعذّر تحميل القاعات"
+          title={copy.home.loadError}
           action={
             <button
               type="button"
               onClick={state.retry}
               className="text-navy min-h-11 px-3 font-bold underline underline-offset-4"
             >
-              إعادة المحاولة
+              {copy.home.retry}
             </button>
           }
         />
@@ -71,7 +73,7 @@ function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
           ))}
         </>
       ) : (
-        <FeaturedNotice>لا توجد قاعات مميزة حالياً.</FeaturedNotice>
+        <FeaturedNotice>{copy.home.noneFeatured}</FeaturedNotice>
       );
   }
 }
@@ -81,6 +83,7 @@ function loadPublished(signal: AbortSignal) {
 }
 
 export function FeaturedHalls() {
+  const { copy, locale } = useLocale();
   const resource = useHallResource('', loadPublished);
   const state: FeaturedHallsState =
     resource.status === 'ready'
@@ -108,15 +111,19 @@ export function FeaturedHalls() {
               id="featured-halls-title"
               className="text-midnight text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
             >
-              قاعات تليق بفرحتك
+              {copy.home.featuredTitle}
             </h2>
           </div>
           <Link
             to="/halls"
             className="home-cta text-navy border-navy/60 hover:bg-navy hover:text-ivory focus-visible:outline-gold-dark inline-flex min-h-11 shrink-0 items-center gap-3 rounded-control border px-5 font-bold"
           >
-            عرض جميع القاعات
-            <ArrowLeft aria-hidden="true" className="size-4" />
+            {copy.home.allHalls}
+            {locale === 'ar' ? (
+              <ArrowLeft aria-hidden="true" className="size-4" />
+            ) : (
+              <ArrowRight aria-hidden="true" className="size-4" />
+            )}
           </Link>
         </div>
         <div

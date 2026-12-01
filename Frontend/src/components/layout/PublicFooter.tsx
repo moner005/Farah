@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
 import { Container } from '@/components/ui/Container';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { publicNavigation } from './publicNavigation';
+import { useLocale } from '@/i18n/useLocale';
+import { getPublicNavigation } from './publicNavigation';
 
 export function PublicFooter() {
+  const { locale, copy } = useLocale();
   return (
     <footer className="border-gold/55 bg-midnight border-t text-ivory">
       <Container
@@ -12,13 +14,16 @@ export function PublicFooter() {
       >
         <Link
           to="/"
-          aria-label="فرح، الرئيسية"
+          aria-label={copy.common.brandHome}
           className="inline-flex rounded-sm focus-visible:outline-gold-champagne"
         >
           <BrandLogo placement="footer" decorative />
         </Link>
-        <nav aria-label="روابط التذييل" className="flex flex-wrap gap-x-6">
-          {publicNavigation.map(({ to, label }) => (
+        <nav
+          aria-label={copy.common.footerLinks}
+          className="flex flex-wrap gap-x-6"
+        >
+          {getPublicNavigation(locale).map(({ to, label }) => (
             <Link
               key={to}
               to={to}

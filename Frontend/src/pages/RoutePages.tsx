@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useLocale } from '@/i18n/useLocale';
 
 export function PlaceholderPage({
   title,
@@ -43,42 +44,53 @@ function StatusPage({
 }
 
 function HomeLink() {
+  const { locale, copy } = useLocale();
   return (
     <Link
       to="/"
       className="text-navy border-gold/45 hover:bg-ivory mt-4 inline-flex min-h-11 items-center gap-2 rounded-control border px-4 font-bold transition-colors"
     >
-      العودة إلى الرئيسية
-      <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+      {copy.routes.home}
+      {locale === 'ar' ? (
+        <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+      ) : (
+        <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+      )}
     </Link>
   );
 }
 
-export function ForbiddenPage({
-  description = 'ليس لديك صلاحية الوصول إلى هذه الصفحة.',
-}: {
-  description?: string;
-}) {
+export function ForbiddenPage({ description }: { description?: string }) {
+  const { locale, copy } = useLocale();
+  const text = copy.routes;
   return (
-    <StatusPage code="٤٠٣" title="الوصول غير متاح" description={description} />
+    <StatusPage
+      code={locale === 'ar' ? '٤٠٣' : '403'}
+      title={text.forbiddenTitle}
+      description={description ?? text.forbidden}
+    />
   );
 }
 
 export function NotFoundPage() {
+  const { locale, copy } = useLocale();
+  const text = copy.routes;
   return (
     <StatusPage
-      code="٤٠٤"
-      title="الصفحة غير موجودة"
-      description="تعذّر العثور على الصفحة المطلوبة."
+      code={locale === 'ar' ? '٤٠٤' : '404'}
+      title={text.notFoundTitle}
+      description={text.notFound}
     />
   );
 }
 
 export function RouteErrorPage() {
+  const { copy } = useLocale();
+  const text = copy.routes;
   return (
     <ErrorState
-      title="تعذّر عرض الصفحة"
-      description="حاول العودة إلى الرئيسية وفتح الصفحة مرة أخرى."
+      title={text.error}
+      description={text.errorDescription}
       action={<HomeLink />}
     />
   );

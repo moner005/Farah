@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ShieldCheck } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import type { CheckoutOutcome } from '@/api/reservationCheckout';
@@ -25,14 +25,8 @@ import {
 } from './checkoutModel';
 import { useCheckoutQuote } from './useCheckoutQuote';
 import { useCheckoutPayment } from './useCheckoutPayment';
+import { useLocale } from '@/i18n/useLocale';
 import './checkout.css';
-
-const steps = [
-  { id: 'checkout-event', number: '١', label: 'الموعد والخدمات' },
-  { id: 'checkout-contact', number: '٢', label: 'بيانات التواصل' },
-  { id: 'checkout-review', number: '٣', label: 'مراجعة الحجز' },
-  { id: 'checkout-payment', number: '٤', label: 'طريقة الدفع' },
-];
 
 type Props = {
   selection: CheckoutSelection | null;
@@ -53,6 +47,30 @@ export function CheckoutView({
   onUnauthorized,
   refreshAvailability,
 }: Props) {
+  const { locale, copy } = useLocale();
+  const text = copy.checkout;
+  const steps = [
+    {
+      id: 'checkout-event',
+      number: locale === 'ar' ? '١' : '1',
+      label: text.steps[0],
+    },
+    {
+      id: 'checkout-contact',
+      number: locale === 'ar' ? '٢' : '2',
+      label: text.steps[1],
+    },
+    {
+      id: 'checkout-review',
+      number: locale === 'ar' ? '٣' : '3',
+      label: text.steps[2],
+    },
+    {
+      id: 'checkout-payment',
+      number: locale === 'ar' ? '٤' : '4',
+      label: text.steps[3],
+    },
+  ];
   const formId = useId();
   const [selectedPayment, setSelectedPayment] = useState(false);
   const [outcome, setOutcome] = useState<CheckoutOutcome>('SUCCEEDED');
@@ -171,14 +189,12 @@ export function CheckoutView({
       <header className="checkout-banner bg-midnight text-ivory relative isolate overflow-hidden rounded-dialog px-card py-9 sm:px-10 sm:py-12">
         <div className="bg-gold-champagne mb-5 h-px w-14" aria-hidden="true" />
         <h1 className="text-4xl leading-tight font-bold sm:text-6xl">
-          إتمام الحجز
+          {text.title}
         </h1>
-        <p className="text-ivory/90 mt-3 max-w-lg leading-7">
-          راجع موعدك وخدماتك وبيانات التواصل قبل الانتقال إلى الدفع.
-        </p>
+        <p className="text-ivory/90 mt-3 max-w-lg leading-7">{text.intro}</p>
       </header>
 
-      <nav aria-label="خطوات الحجز">
+      <nav aria-label={text.stepNav}>
         <ol className="checkout-steps border-gold/35 bg-surface grid gap-px overflow-hidden rounded-card border sm:grid-cols-4">
           {steps.map(({ id, number, label }) => (
             <li key={id}>
@@ -231,24 +247,24 @@ export function CheckoutView({
                   id="checkout-event-title"
                   className="text-midnight text-3xl leading-tight font-bold"
                 >
-                  الموعد والخدمات
+                  {text.steps[0]}
                 </h2>
               </div>
               {selection ? (
                 <dl className="checkout-amounts border-border my-4 space-y-3 border-b pb-4">
                   <div>
-                    <dt>{event ? 'القاعة' : 'مرجع القاعة'}</dt>
+                    <dt>{event ? text.hall : text.hallReference}</dt>
                     <dd>
                       <bdi>{event?.hallName ?? selection.hallId}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt>التاريخ المطلوب</dt>
-                    <dd>{formatCheckoutDate(selection.date)}</dd>
+                    <dt>{text.date}</dt>
+                    <dd>{formatCheckoutDate(selection.date, locale)}</dd>
                   </div>
                   {!event?.times.length && (
                     <div>
-                      <dt>مرجع وقت البدء</dt>
+                      <dt>{text.timeReference}</dt>
                       <dd>
                         <bdi>{timeId}</bdi>
                       </dd>
@@ -257,22 +273,22 @@ export function CheckoutView({
                 </dl>
               ) : (
                 <p className="text-muted mt-4 leading-7">
-                  اختر قاعة وتاريخاً ووقت بدء من صفحة القاعة لبدء الحجز.
+                  {text.startFromHall}
                 </p>
               )}
 
               {selection && eventState.status === 'loading' && (
                 <LoadingSpinner
-                  label="جارٍ التحقق من التوافر"
+                  label={text.checkingAvailability}
                   className="text-navy mt-4"
                 />
               )}
               {selection && eventState.status === 'error' && (
                 <ErrorState
-                  title="تعذّر التحقق من التوافر"
+                  title={text.availabilityError}
                   action={
                     <Button variant="outline" onClick={eventState.retry}>
-                      إعادة المحاولة
+                      {text.retry}
                     </Button>
                   }
                 />
@@ -281,14 +297,14 @@ export function CheckoutView({
                 (eventState.status === 'unavailable' ||
                   (eventState.status === 'ready' && !event)) && (
                   <p className="bg-ivory text-muted border-gold/30 rounded-control border px-3 py-2.5 text-sm leading-6">
-                    التوافر والخدمات لهذا الموعد غير مؤكدة حالياً.
+                    {text.unconfirmed}
                   </p>
                 )}
               {event &&
                 (event.times.length ? (
                   <>
                     <Select
-                      label="وقت بدء المناسبة"
+                      label={text.startTime}
                       disabled={locked}
                       value={time?.id ?? ''}
                       onChange={(e) =>
@@ -297,7 +313,7 @@ export function CheckoutView({
                     >
                       {!time && (
                         <option value="" disabled>
-                          اختر وقت بدء متاحاً
+                          {text.chooseTime}
                         </option>
                       )}
                       {event.times.map((option) => (
@@ -309,7 +325,7 @@ export function CheckoutView({
                     {time && (
                       <fieldset disabled={locked} className="mt-5 space-y-2">
                         <legend className="text-midnight mb-2 font-bold">
-                          الخدمات الإضافية
+                          {text.services}
                         </legend>
                         {eligibleServices.length ? (
                           eligibleServices.map((service) => (
@@ -318,7 +334,7 @@ export function CheckoutView({
                               className="border-border has-[:checked]:border-navy has-[:checked]:bg-navy/5 hover:bg-ivory rounded-control border p-3 transition-colors"
                             >
                               <Checkbox
-                                label={service.label}
+                                label={<bdi>{service.label}</bdi>}
                                 checked={validServices.includes(service.id)}
                                 disabled={
                                   validServices.length >= 15 &&
@@ -351,21 +367,19 @@ export function CheckoutView({
                           ))
                         ) : (
                           <p className="text-muted text-sm">
-                            لا توجد خدمات إضافية متاحة لهذا الوقت.
+                            {text.noServices}
                           </p>
                         )}
                         {validServices.length >= 15 && (
                           <p className="text-muted text-sm">
-                            يمكنك اختيار ما يصل إلى ١٥ خدمة.
+                            {text.serviceLimit}
                           </p>
                         )}
                       </fieldset>
                     )}
                   </>
                 ) : (
-                  <p className="text-muted">
-                    لا توجد أوقات بدء متاحة لهذا اليوم.
-                  </p>
+                  <p className="text-muted">{text.noTimes}</p>
                 ))}
               <Link
                 to={
@@ -383,8 +397,12 @@ export function CheckoutView({
                 }
                 className="text-navy mt-3 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
               >
-                {selection ? 'العودة إلى صفحة القاعة' : 'تصفّح القاعات'}
-                <ArrowLeft aria-hidden="true" className="size-4" />
+                {selection ? text.returnHall : text.browseHalls}
+                {locale === 'ar' ? (
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                ) : (
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                )}
               </Link>
             </Card>
           </section>
@@ -404,7 +422,7 @@ export function CheckoutView({
                   id="checkout-contact-title"
                   className="text-midnight text-3xl leading-tight font-bold"
                 >
-                  بيانات التواصل
+                  {text.contact}
                 </h2>
               </div>
               <fieldset
@@ -413,7 +431,8 @@ export function CheckoutView({
               >
                 <div className="sm:col-span-2">
                   <Input
-                    label="الاسم الكامل"
+                    label={text.fullName}
+                    dir="auto"
                     autoComplete="name"
                     value={draft.name}
                     required
@@ -424,7 +443,7 @@ export function CheckoutView({
                   />
                 </div>
                 <Input
-                  label="البريد الإلكتروني"
+                  label={text.email}
                   type="email"
                   dir="ltr"
                   autoComplete="email"
@@ -435,7 +454,7 @@ export function CheckoutView({
                   }
                 />
                 <Input
-                  label="رقم الهاتف"
+                  label={text.phone}
                   type="tel"
                   dir="ltr"
                   autoComplete="tel"
@@ -455,7 +474,7 @@ export function CheckoutView({
           {reviewRequired && quote && !locked && (
             <Checkbox
               className="mt-4"
-              label="راجعت عرض السعر المحدّث"
+              label={text.reviewQuote}
               checked={reviewedQuote === quote}
               onChange={(event) =>
                 setReviewedQuote(event.currentTarget.checked ? quote : null)

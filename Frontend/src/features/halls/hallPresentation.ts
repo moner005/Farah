@@ -1,13 +1,13 @@
 import type { PublicHall } from '@/api/halls';
 import type { HallCardProps } from './HallCard';
-import { syp, type HallDetails } from './hallDetails';
+import type { HallDetails } from './hallDetails';
 
 export function hallCardProps(hall: PublicHall): HallCardProps {
   return {
     name: hall.name,
     location: hall.location,
     capacity: hall.capacity,
-    basePriceLabel: syp.format(hall.basePrice),
+    basePriceSyp: hall.basePrice,
     photoUrl: hall.photoUrls[0],
     detailsTo: `/halls/${encodeURIComponent(hall.id)}`,
   };
@@ -20,9 +20,9 @@ export function hallDetailsProps(hall: PublicHall): HallDetails {
     location: hall.location,
     capacity: hall.capacity,
     basePriceSyp: hall.basePrice,
-    photos: hall.photoUrls.map((url, index) => ({
+    photos: hall.photoUrls.map((url) => ({
       url,
-      alt: `${hall.name}، صورة ${index + 1}`,
+      alt: hall.name,
     })),
     services: hall.services
       .filter((service) => service.active)

@@ -1,9 +1,13 @@
 import { Camera, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Dialog } from '@/components/ui';
-import { numbers, type HallDetails } from './hallDetails';
+import { useLocale } from '@/i18n/useLocale';
+import { formatNumber } from '@/i18n/messages';
+import type { HallDetails } from './hallDetails';
 
 export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
+  const { locale, copy } = useLocale();
+  const text = copy.gallery;
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const activeIndex = index < photos.length ? index : 0;
@@ -13,7 +17,7 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
     return (
       <div className="border-gold/45 bg-midnight text-ivory grid min-h-44 place-content-center justify-items-center gap-3 rounded-card border px-4 text-center">
         <Camera aria-hidden="true" className="text-gold-champagne size-7" />
-        <p>لا توجد صور متاحة لهذه القاعة.</p>
+        <p>{text.none}</p>
       </div>
     );
   }
@@ -23,10 +27,10 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
   }
 
   return (
-    <section aria-label="صور القاعة" className="space-y-3">
+    <section aria-label={text.label} className="space-y-3">
       <button
         type="button"
-        aria-label="عرض الصورة بملء الشاشة"
+        aria-label={text.fullscreen}
         onClick={() => setOpen(true)}
         className="group bg-midnight relative block aspect-[16/10] w-full overflow-hidden rounded-card sm:aspect-[16/8]"
       >
@@ -43,14 +47,14 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
       {photos.length > 1 && (
         <div
           className="flex gap-2 overflow-x-auto p-1"
-          aria-label="اختيار صورة"
+          aria-label={text.choose}
         >
           {photos.map((photo, position) => (
             <button
               key={position}
               type="button"
               onClick={() => setIndex(position)}
-              aria-label={`عرض الصورة ${numbers.format(position + 1)}`}
+              aria-label={`${text.view} ${formatNumber(position + 1, locale)}`}
               aria-pressed={activeIndex === position}
               className="border-border aria-pressed:border-gold-dark size-16 shrink-0 overflow-hidden rounded-control border-2"
             >
@@ -67,7 +71,8 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="صور القاعة"
+        title={text.title}
+        closeLabel={copy.common.close}
         className="h-dvh max-h-dvh! w-full! max-w-none! rounded-none!"
       >
         {open && (
@@ -75,7 +80,11 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
             onKeyDown={(event) => {
               if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                 event.preventDefault();
-                move(event.key === 'ArrowLeft' ? 1 : -1);
+                move(
+                  event.key === (locale === 'ar' ? 'ArrowLeft' : 'ArrowRight')
+                    ? 1
+                    : -1,
+                );
               }
             }}
           >
@@ -87,14 +96,26 @@ export function HallGallery({ photos }: { photos: HallDetails['photos'] }) {
             {photos.length > 1 && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <Button variant="outline" onClick={() => move(-1)}>
-                  <ChevronRight aria-hidden="true" className="size-5" /> السابقة
+                  {locale === 'ar' ? (
+                    <ChevronRight aria-hidden="true" className="size-5" />
+                  ) : null}
+                  {text.previous}
+                  {locale === 'en' ? (
+                    <ChevronLeft aria-hidden="true" className="size-5" />
+                  ) : null}
                 </Button>
                 <p role="status" className="text-muted">
-                  الصورة {numbers.format(activeIndex + 1)} من{' '}
-                  {numbers.format(photos.length)}
+                  {text.image} {formatNumber(activeIndex + 1, locale)} {text.of}{' '}
+                  {formatNumber(photos.length, locale)}
                 </p>
                 <Button variant="outline" onClick={() => move(1)}>
-                  التالية <ChevronLeft aria-hidden="true" className="size-5" />
+                  {text.next}
+                  {locale === 'ar' ? (
+                    <ChevronLeft aria-hidden="true" className="size-5" />
+                  ) : null}
+                  {locale === 'en' ? (
+                    <ChevronRight aria-hidden="true" className="size-5" />
+                  ) : null}
                 </Button>
               </div>
             )}
