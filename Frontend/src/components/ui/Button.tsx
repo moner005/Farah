@@ -13,8 +13,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 const variants = {
   primary: 'bg-navy text-white enabled:hover:bg-navy-hover shadow-card',
   gold: 'border border-gold/60 bg-gold-royal text-midnight enabled:hover:bg-gold-champagne shadow-card',
-  outline: 'border border-navy text-navy enabled:hover:bg-navy/5',
-  ghost: 'text-navy enabled:hover:bg-navy/8',
+  outline: 'border border-action text-action enabled:hover:bg-action/5',
+  ghost: 'text-action enabled:hover:bg-action/8',
 };
 
 const sizes = {

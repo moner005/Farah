@@ -70,12 +70,12 @@ export function ApplicationStatus({
             aria-hidden="true"
             className="text-gold-dark size-6 shrink-0"
           />
-          <h2 className="text-midnight text-3xl font-bold">
+          <h2 className="text-heading text-3xl font-bold">
             {text.statusTitle}
           </h2>
         </div>
         {state.status === 'loading' && (
-          <LoadingSpinner label={text.loading} className="text-navy mt-4" />
+          <LoadingSpinner label={text.loading} className="text-action mt-4" />
         )}
         {state.status === 'guest' && (
           <p className="text-muted mt-3">{text.guest}</p>
@@ -127,7 +127,7 @@ export function ApplicationStatus({
             {showApplyLink && role === 'CUSTOMER' && (
               <Link
                 to="/apply"
-                className="text-navy inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline"
+                className="text-action inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline"
               >
                 {text.apply}
               </Link>

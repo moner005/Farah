@@ -80,23 +80,23 @@ export function ShamCashPayment({
             disabled={depositSyp === undefined || pending !== null}
             className="min-w-0"
           >
-            <legend className="text-midnight mb-3 font-bold">
+            <legend className="text-heading mb-3 font-bold">
               {text.choosePayment}
             </legend>
-            <label className="border-gold/45 bg-ivory has-[:checked]:border-navy has-[:checked]:bg-navy/5 hover:border-gold-dark has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70 flex min-h-16 cursor-pointer items-center gap-3 rounded-control border px-4 transition-colors">
+            <label className="border-gold/45 bg-canvas has-[:checked]:border-action has-[:checked]:bg-action/5 hover:border-gold-dark has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70 flex min-h-16 cursor-pointer items-center gap-3 rounded-control border px-4 transition-colors">
               <input
                 type="radio"
                 name="booking-payment-method"
                 form={formId}
                 checked={selected || pending !== null}
                 onChange={onSelect}
-                className="accent-navy size-5 shrink-0"
+                className="accent-action size-5 shrink-0"
               />
-              <span className="text-midnight text-lg font-bold">
+              <span className="text-heading text-lg font-bold">
                 {text.shamCash}
               </span>
             </label>
-            <p className="text-navy mt-3 flex items-center gap-2 text-sm font-bold">
+            <p className="text-action mt-3 flex items-center gap-2 text-sm font-bold">
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
               {text.noRealCharge}
             </p>
@@ -122,7 +122,7 @@ export function ShamCashPayment({
             )}
           </fieldset>
           <div className="border-gold/30 rounded-control border p-4">
-            <dl className="checkout-amounts text-midnight font-bold">
+            <dl className="checkout-amounts text-heading font-bold">
               <div>
                 <dt>{text.deposit}</dt>
                 <dd>
@@ -190,7 +190,7 @@ export function ShamCashPayment({
           {feedbackText && (
             <div
               role={state.status === 'cancelled' ? 'status' : 'alert'}
-              className="bg-ivory border-gold/40 text-ink rounded-control border px-4 py-3 text-sm leading-7 md:col-span-2"
+              className="bg-canvas border-gold/40 text-ink rounded-control border px-4 py-3 text-sm leading-7 md:col-span-2"
             >
               {feedbackText}
               {state.status === 'conflict' && (
@@ -200,7 +200,7 @@ export function ShamCashPayment({
                       ? '#checkout-event'
                       : '#checkout-review'
                   }
-                  className="text-navy ms-2 font-bold underline"
+                  className="text-action ms-2 font-bold underline"
                 >
                   {depositSyp === undefined
                     ? text.reviewDate

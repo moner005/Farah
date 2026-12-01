@@ -181,11 +181,9 @@
   @keyframes section-reveal {
     from {
       opacity: 0.74;
-      translate: 0 2.75rem;
     }
     to {
       opacity: 1;
-      translate: 0 0;
     }
   }
 }

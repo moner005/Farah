@@ -205,7 +205,7 @@ export function CheckoutView({
                 >
                   <span
                     aria-hidden="true"
-                    className="bg-ivory grid size-7 shrink-0 place-items-center rounded-full"
+                    className="bg-canvas grid size-7 shrink-0 place-items-center rounded-full"
                   >
                     {number}
                   </span>
@@ -214,11 +214,11 @@ export function CheckoutView({
               ) : (
                 <a
                   href={`#${id}`}
-                  className="text-midnight hover:bg-gold-champagne/20 focus-visible:outline-offset-[-3px] flex min-h-12 items-center gap-3 px-4 py-3 font-bold transition-colors"
+                  className="text-heading hover:bg-gold-champagne/20 focus-visible:outline-offset-[-3px] flex min-h-12 items-center gap-3 px-4 py-3 font-bold transition-colors"
                 >
                   <span
                     aria-hidden="true"
-                    className="bg-gold-champagne/45 text-midnight grid size-7 shrink-0 place-items-center rounded-full"
+                    className="bg-gold-champagne/45 text-heading grid size-7 shrink-0 place-items-center rounded-full"
                   >
                     {number}
                   </span>
@@ -245,7 +245,7 @@ export function CheckoutView({
                 />
                 <h2
                   id="checkout-event-title"
-                  className="text-midnight text-3xl leading-tight font-bold"
+                  className="text-heading text-3xl leading-tight font-bold"
                 >
                   {text.steps[0]}
                 </h2>
@@ -280,7 +280,7 @@ export function CheckoutView({
               {selection && eventState.status === 'loading' && (
                 <LoadingSpinner
                   label={text.checkingAvailability}
-                  className="text-navy mt-4"
+                  className="text-action mt-4"
                 />
               )}
               {selection && eventState.status === 'error' && (
@@ -296,7 +296,7 @@ export function CheckoutView({
               {selection &&
                 (eventState.status === 'unavailable' ||
                   (eventState.status === 'ready' && !event)) && (
-                  <p className="bg-ivory text-muted border-gold/30 rounded-control border px-3 py-2.5 text-sm leading-6">
+                  <p className="bg-canvas text-muted border-gold/30 rounded-control border px-3 py-2.5 text-sm leading-6">
                     {text.unconfirmed}
                   </p>
                 )}
@@ -324,14 +324,14 @@ export function CheckoutView({
                     </Select>
                     {time && (
                       <fieldset disabled={locked} className="mt-5 space-y-2">
-                        <legend className="text-midnight mb-2 font-bold">
+                        <legend className="text-heading mb-2 font-bold">
                           {text.services}
                         </legend>
                         {eligibleServices.length ? (
                           eligibleServices.map((service) => (
                             <div
                               key={service.id}
-                              className="border-border has-[:checked]:border-navy has-[:checked]:bg-navy/5 hover:bg-ivory rounded-control border p-3 transition-colors"
+                              className="border-border has-[:checked]:border-action has-[:checked]:bg-action/5 hover:bg-canvas rounded-control border p-3 transition-colors"
                             >
                               <Checkbox
                                 label={<bdi>{service.label}</bdi>}
@@ -395,7 +395,7 @@ export function CheckoutView({
                       }
                     : '/halls'
                 }
-                className="text-navy mt-3 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                className="text-action mt-3 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
               >
                 {selection ? text.returnHall : text.browseHalls}
                 {locale === 'ar' ? (
@@ -420,7 +420,7 @@ export function CheckoutView({
                 />
                 <h2
                   id="checkout-contact-title"
-                  className="text-midnight text-3xl leading-tight font-bold"
+                  className="text-heading text-3xl leading-tight font-bold"
                 >
                   {text.contact}
                 </h2>

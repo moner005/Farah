@@ -65,7 +65,7 @@ export function OwnerHallSchedule({
   return (
     <Card variant="outlined" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-midnight text-3xl font-bold">
+        <h2 className="text-heading text-3xl font-bold">
           التوافر والحجوزات والتقرير الشهري
         </h2>
         <Input
@@ -103,7 +103,7 @@ export function OwnerHallSchedule({
           >
             <h3
               id="owner-availability-title"
-              className="text-midnight text-2xl font-bold"
+              className="text-heading text-2xl font-bold"
             >
               توافر القاعة
             </h3>
@@ -114,7 +114,7 @@ export function OwnerHallSchedule({
                     type="button"
                     aria-pressed={date === day.date}
                     onClick={() => setDate(day.date)}
-                    className="border-control-border bg-white text-navy hover:bg-ivory aria-pressed:border-gold-dark aria-pressed:bg-gold-champagne/30 flex min-h-12 w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-control border px-2 py-1 text-sm"
+                    className="border-control-border bg-surface text-action hover:bg-canvas aria-pressed:border-gold-dark aria-pressed:bg-gold-champagne/30 flex min-h-12 w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-control border px-2 py-1 text-sm"
                   >
                     <time dateTime={day.date} dir="ltr">
                       {day.date}
@@ -184,7 +184,7 @@ export function OwnerHallSchedule({
           >
             <h3
               id="owner-report-title"
-              className="text-midnight text-2xl font-bold"
+              className="text-heading text-2xl font-bold"
             >
               التقرير المالي
             </h3>
@@ -212,7 +212,7 @@ export function OwnerHallSchedule({
               dates={data.history.map((booking) => booking.eventDate)}
               month={month}
             />
-            <h3 className="text-midnight text-2xl font-bold">حجوزات الشهر</h3>
+            <h3 className="text-heading text-2xl font-bold">حجوزات الشهر</h3>
             {data.history.length ? (
               <DashboardTable
                 label="حجوزات الشهر"
@@ -221,7 +221,7 @@ export function OwnerHallSchedule({
                 {data.history.map((booking) => (
                   <tr key={booking.id}>
                     <td>
-                      <p className="text-midnight font-bold">
+                      <p className="text-heading font-bold">
                         {booking.customerName}
                       </p>
                       <p className="text-muted text-xs">

@@ -119,7 +119,7 @@ function ProfileForm({
             aria-hidden="true"
             className="text-gold-dark size-6 shrink-0"
           />
-          <h2 className="text-midnight text-3xl font-bold">بيانات الحساب</h2>
+          <h2 className="text-heading text-3xl font-bold">بيانات الحساب</h2>
         </div>
         <Badge variant="gold">{roles[role ?? saved.role]}</Badge>
       </div>
@@ -156,7 +156,7 @@ function ProfileForm({
               value={saved.email}
               readOnly
               hint="البريد الإلكتروني للقراءة فقط."
-              className="bg-ivory"
+              className="bg-canvas"
             />
           </div>
         </fieldset>
@@ -206,7 +206,7 @@ export function ProfileView({
           <Card variant="outlined">
             <LoadingSpinner
               label="جارٍ تحميل بيانات الحساب"
-              className="text-navy mb-4"
+              className="text-action mb-4"
             />
             <Skeleton className="h-28" />
           </Card>

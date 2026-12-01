@@ -25,7 +25,7 @@ const statusStyles = {
   },
   past: {
     label: 'past',
-    color: 'border-border bg-ivory text-muted line-through',
+    color: 'border-border bg-canvas text-muted line-through',
   },
   unknown: {
     label: 'unknown',
@@ -110,7 +110,7 @@ export function AvailabilityCalendar({
       aria-labelledby="hall-calendar-title"
       className="border-gold/40 bg-surface shadow-card rounded-card border p-3 sm:p-card"
     >
-      <h2 id="hall-calendar-title" className="text-midnight text-3xl font-bold">
+      <h2 id="hall-calendar-title" className="text-heading text-3xl font-bold">
         {text.title}
       </h2>
       <div className="mt-4 flex items-center justify-between gap-2">
@@ -127,7 +127,7 @@ export function AvailabilityCalendar({
             <ChevronLeft aria-hidden="true" className="size-5 shrink-0" />
           )}
         </Button>
-        <p role="status" className="text-midnight text-center font-bold">
+        <p role="status" className="text-heading text-center font-bold">
           {monthFormat.format(first)}
         </p>
         <Button
@@ -190,7 +190,7 @@ export function AvailabilityCalendar({
                         aria-pressed={selectedDate === key}
                         onClick={() => onSelect(key)}
                         className={cn(
-                          'h-10 w-full rounded-lg border font-bold transition-colors hover:border-success-strong aria-pressed:bg-success-strong aria-pressed:text-ivory sm:h-12',
+                          'h-10 w-full rounded-lg border font-bold transition-colors hover:border-success-strong aria-pressed:bg-success-strong aria-pressed:text-on-success sm:h-12',
                           style.color,
                         )}
                       >
@@ -238,7 +238,7 @@ export function AvailabilityCalendar({
           <p className="text-muted text-sm">{text.unavailable}</p>
         )}
         {state.status === 'loading' && (
-          <LoadingSpinner label={text.loading} className="text-navy" />
+          <LoadingSpinner label={text.loading} className="text-action" />
         )}
         {state.status === 'error' && (
           <ErrorState

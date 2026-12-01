@@ -61,7 +61,7 @@ export function PasswordField({
             aria-controls={id}
             aria-label={`${visible ? text.hidePassword : text.showPassword} ${label}`}
             onClick={() => setVisible(!visible)}
-            className="text-navy hover:bg-ivory absolute inset-e-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control transition-colors"
+            className="text-action hover:bg-canvas absolute inset-e-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control transition-colors"
           >
             {visible ? (
               <EyeOff aria-hidden="true" className="size-5" />

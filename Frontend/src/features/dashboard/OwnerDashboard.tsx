@@ -320,7 +320,7 @@ export function OwnerDashboard() {
           />
         )}
         <Card variant="outlined" className="dashboard-filters">
-          <h2 className="text-midnight text-2xl font-bold">إضافة قاعة</h2>
+          <h2 className="text-heading text-2xl font-bold">إضافة قاعة</h2>
           <form onSubmit={create} className="mt-4">
             <fieldset
               disabled={working}

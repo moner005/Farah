@@ -50,7 +50,7 @@ function ServiceForm({
   return (
     <div className="border-border min-w-0 rounded-card border p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-midnight text-xl font-bold wrap-anywhere">
+        <h3 className="text-heading text-xl font-bold wrap-anywhere">
           {service?.name ?? 'إضافة خدمة'}
         </h3>
         {service && (
@@ -157,7 +157,7 @@ export function OwnerHallServices({
 }) {
   return (
     <Card variant="outlined" className="dashboard-filters">
-      <h2 className="text-midnight text-3xl font-bold">الخدمات الإضافية</h2>
+      <h2 className="text-heading text-3xl font-bold">الخدمات الإضافية</h2>
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
         {services.map((service) => (
           <ServiceForm

@@ -70,7 +70,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
       <ReservationCover className="h-24" />
       <div className="p-card">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <h2 className="text-midnight min-w-0 text-3xl leading-tight font-bold wrap-anywhere">
+          <h2 className="text-heading min-w-0 text-3xl leading-tight font-bold wrap-anywhere">
             <bdi>{hallName}</bdi>
           </h2>
           <Badge variant="success">{text.confirmed}</Badge>
@@ -97,7 +97,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <dt>{text.reference}</dt>
-            <dd className="text-midnight font-bold wrap-anywhere">
+            <dd className="text-heading font-bold wrap-anywhere">
               <bdi>{reference}</bdi>
             </dd>
           </div>
@@ -105,7 +105,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
         <div className="border-gold/30 mt-5 border-t pt-3">
           <Link
             to={`/reservations/${encodeURIComponent(reservation.id)}`}
-            className="reservation-link text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+            className="reservation-link text-action inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
           >
             {text.details}
             <span className="sr-only">
@@ -128,7 +128,7 @@ function BrowseHallsLink() {
   return (
     <Link
       to="/halls"
-      className="reservation-link text-navy hover:bg-navy/5 border-navy/45 inline-flex min-h-11 items-center gap-2 rounded-control border px-4 font-bold transition-colors"
+      className="reservation-link text-action hover:bg-action/5 border-action/45 inline-flex min-h-11 items-center gap-2 rounded-control border px-4 font-bold transition-colors"
     >
       {copy.reservations.browseHalls}
       {locale === 'ar' ? (
@@ -153,7 +153,7 @@ function StatePanel({
     return (
       <Card variant="outlined" className="scroll-reveal">
         <LoadingSpinner
-          className="text-navy mb-4"
+          className="text-action mb-4"
           label={details ? text.loadingDetails : text.loadingList}
         />
         <Skeleton aria-hidden="true" className="h-24" />
@@ -241,7 +241,7 @@ export function ReservationDetailsView({
     <div className="space-y-7 sm:space-y-9">
       <Link
         to="/reservations"
-        className="text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+        className="text-action inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
       >
         {locale === 'ar' ? (
           <ArrowRight aria-hidden="true" className="size-4" />
@@ -279,7 +279,7 @@ export function ReservationDetailsView({
               <ReservationCover className="h-28 sm:h-36" />
               <div className="p-card">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                  <h2 className="text-midnight min-w-0 text-3xl leading-tight font-bold wrap-anywhere">
+                  <h2 className="text-heading min-w-0 text-3xl leading-tight font-bold wrap-anywhere">
                     <bdi>{reservation.hallName}</bdi>
                   </h2>
                   <Badge variant="success">{text.confirmed}</Badge>
@@ -308,7 +308,7 @@ export function ReservationDetailsView({
               </div>
             </Card>
             <Card variant="outlined" className={detailCardClasses}>
-              <h2 className="text-midnight mb-4 text-3xl font-bold">
+              <h2 className="text-heading mb-4 text-3xl font-bold">
                 {text.customer}
               </h2>
               <dl className="reservation-lines text-muted space-y-2.5">
@@ -327,7 +327,7 @@ export function ReservationDetailsView({
               </dl>
             </Card>
             <Card variant="outlined" className={detailCardClasses}>
-              <h2 className="text-midnight mb-4 text-3xl font-bold">
+              <h2 className="text-heading mb-4 text-3xl font-bold">
                 {text.chosenServices}
               </h2>
               {reservation.services.length ? (
@@ -355,7 +355,7 @@ export function ReservationDetailsView({
             <Card variant="elevated" className={detailCardClasses}>
               <h2
                 id="reservation-cost-title"
-                className="text-midnight mb-4 flex items-center gap-2 text-3xl font-bold"
+                className="text-heading mb-4 flex items-center gap-2 text-3xl font-bold"
               >
                 <ReceiptText
                   aria-hidden="true"
@@ -382,7 +382,7 @@ export function ReservationDetailsView({
                     <bdi>{formatSyp(reservation.depositAmount, locale)}</bdi>
                   </dd>
                 </div>
-                <div className="text-midnight font-bold">
+                <div className="text-heading font-bold">
                   <dt>{text.balance}</dt>
                   <dd>
                     <bdi>{formatSyp(reservation.remainingBalance, locale)}</bdi>

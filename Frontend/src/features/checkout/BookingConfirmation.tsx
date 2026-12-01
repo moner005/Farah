@@ -45,7 +45,7 @@ export function BookingConfirmation({
           <dl className="checkout-amounts divide-border divide-y [&>div]:py-3">
             <div>
               <dt>{text.reference}</dt>
-              <dd className="text-midnight font-bold">
+              <dd className="text-heading font-bold">
                 <bdi className="booking-reference-value">
                   {reservation.reference}
                 </bdi>
@@ -98,7 +98,7 @@ export function BookingConfirmation({
             </Link>
             <Link
               to="/reservations"
-              className="text-navy inline-flex min-h-12 items-center px-3 font-bold underline-offset-4 hover:underline"
+              className="text-action inline-flex min-h-12 items-center px-3 font-bold underline-offset-4 hover:underline"
             >
               {text.myReservations}
             </Link>

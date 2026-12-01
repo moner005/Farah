@@ -76,7 +76,7 @@ export function DashboardStats({
         <div key={name} className="dashboard-stat min-w-0 rounded-control p-4">
           <Icon className="text-gold-dark mb-2 size-5" aria-hidden="true" />
           <dt className="text-muted text-sm leading-5">{name}</dt>
-          <dd className="text-midnight mt-1 text-xl font-bold wrap-anywhere">
+          <dd className="text-heading mt-1 text-xl font-bold wrap-anywhere">
             <bdi>{value}</bdi>
           </dd>
         </div>

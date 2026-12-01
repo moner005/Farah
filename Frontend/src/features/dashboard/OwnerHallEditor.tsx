@@ -90,7 +90,7 @@ function HallPreview({ draft, hall }: { draft: HallDraft; hall: ManagedHall }) {
         <p className="mt-1 text-ivory/85 wrap-anywhere">{draft.location}</p>
       </header>
       {draft.photoUrls.length > 0 && (
-        <div className="bg-ivory grid grid-cols-3 gap-1">
+        <div className="bg-canvas grid grid-cols-3 gap-1">
           {draft.photoUrls.map((url, index) => (
             <img
               key={index}
@@ -109,7 +109,7 @@ function HallPreview({ draft, hall }: { draft: HallDraft; hall: ManagedHall }) {
       )}
       <div className="space-y-3 p-card">
         <p className="whitespace-pre-wrap wrap-anywhere">{draft.description}</p>
-        <p className="text-navy font-bold">
+        <p className="text-action font-bold">
           {numbers.format(draft.capacity)} ضيف ·{' '}
           <bdi>{syp.format(draft.basePrice)}</bdi>
         </p>
@@ -225,7 +225,7 @@ export function OwnerHallEditor({
   return (
     <Card variant="elevated" className="dashboard-filters">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-midnight text-3xl font-bold">
+        <h2 className="text-heading text-3xl font-bold">
           بيانات القاعة ونشرها
         </h2>
         <Badge variant={hall.status === 'PUBLISHED' ? 'success' : 'neutral'}>
@@ -243,7 +243,7 @@ export function OwnerHallEditor({
           >
             <h3
               id="owner-times-title"
-              className="text-midnight text-2xl font-bold"
+              className="text-heading text-2xl font-bold"
             >
               أوقات بدء المناسبات
             </h3>
@@ -321,7 +321,7 @@ export function OwnerHallEditor({
           >
             <h3
               id="owner-photos-title"
-              className="text-midnight text-2xl font-bold"
+              className="text-heading text-2xl font-bold"
             >
               صور القاعة
             </h3>

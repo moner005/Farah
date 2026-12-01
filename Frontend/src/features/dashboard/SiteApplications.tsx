@@ -69,7 +69,7 @@ export function SiteApplications({
     <section aria-labelledby="site-applications-title" className="space-y-4">
       <h2
         id="site-applications-title"
-        className="text-midnight text-3xl font-bold"
+        className="text-heading text-3xl font-bold"
       >
         طلبات أصحاب القاعات
       </h2>
@@ -136,7 +136,7 @@ export function SiteApplications({
             <li key={application.id} className="min-w-0">
               <Card variant="outlined" className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h3 className="text-midnight text-2xl font-bold wrap-anywhere">
+                  <h3 className="text-heading text-2xl font-bold wrap-anywhere">
                     {application.hallName}
                   </h3>
                   <Badge variant={badge.variant}>{badge.label}</Badge>

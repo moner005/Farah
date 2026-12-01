@@ -93,7 +93,7 @@ function HallOwnerSection() {
   return (
     <section
       aria-labelledby="hall-owner-title"
-      className="border-gold/25 py-section bg-ivory overflow-x-clip border-t"
+      className="border-gold/25 py-section bg-canvas overflow-x-clip border-t"
     >
       <Container size="wide">
         <div

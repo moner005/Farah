@@ -72,7 +72,7 @@ export function SiteHalls({
 
   return (
     <section aria-labelledby="site-halls-title" className="space-y-5">
-      <h2 id="site-halls-title" className="text-midnight text-3xl font-bold">
+      <h2 id="site-halls-title" className="text-heading text-3xl font-bold">
         إدارة القاعات
       </h2>
       <Card variant="outlined" className="dashboard-filters">
@@ -97,7 +97,7 @@ export function SiteHalls({
               <li key={item.id}>
                 <Card variant="outlined" className="space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="text-midnight text-2xl font-bold wrap-anywhere">
+                    <h3 className="text-heading text-2xl font-bold wrap-anywhere">
                       {item.name}
                     </h3>
                     <Badge
@@ -139,7 +139,7 @@ export function SiteHalls({
       )}
       {hall && (
         <div className="space-y-4">
-          <h3 className="text-midnight text-2xl font-bold wrap-anywhere">
+          <h3 className="text-heading text-2xl font-bold wrap-anywhere">
             {hall.name}
           </h3>
           <OwnerHallEditor

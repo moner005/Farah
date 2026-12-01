@@ -75,7 +75,7 @@ export function HallOwnerApplicationPage() {
       <section aria-labelledby="owner-benefits-title" className="scroll-reveal">
         <h2
           id="owner-benefits-title"
-          className="text-midnight mb-4 text-3xl font-bold sm:text-4xl"
+          className="text-heading mb-4 text-3xl font-bold sm:text-4xl"
         >
           {text.benefitsTitle}
         </h2>
@@ -95,7 +95,7 @@ export function HallOwnerApplicationPage() {
                   aria-hidden="true"
                   className="text-gold-dark mb-4 size-6"
                 />
-                <h3 className="text-midnight text-2xl font-bold">{title}</h3>
+                <h3 className="text-heading text-2xl font-bold">{title}</h3>
                 <p className="text-muted mt-2 leading-7">{description}</p>
               </li>
             );
@@ -112,7 +112,7 @@ export function HallOwnerApplicationPage() {
           <Card variant="elevated">
             <h2
               id="owner-application-title"
-              className="text-midnight text-3xl font-bold"
+              className="text-heading text-3xl font-bold"
             >
               {text.formTitle}
             </h2>
@@ -133,7 +133,7 @@ export function HallOwnerApplicationPage() {
                       hash: '#owner-application-form',
                     },
                   }}
-                  className="text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                  className="text-action inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
                 >
                   {text.login}{' '}
                   {locale === 'ar' ? (

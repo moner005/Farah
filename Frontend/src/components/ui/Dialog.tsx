@@ -51,7 +51,7 @@ export function Dialog({
       <div className="p-card">
         <div className="flex items-start justify-between gap-5">
           <div>
-            <h2 id={titleId} className="text-midnight text-2xl font-bold">
+            <h2 id={titleId} className="text-heading text-2xl font-bold">
               {title}
             </h2>
             {description && (
@@ -64,7 +64,7 @@ export function Dialog({
             type="button"
             aria-label={closeLabel}
             onClick={() => onOpenChange(false)}
-            className="text-muted hover:bg-ivory hover:text-midnight inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
+            className="text-muted hover:bg-canvas hover:text-heading inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
           >
             <X aria-hidden="true" className="size-5" />
           </button>

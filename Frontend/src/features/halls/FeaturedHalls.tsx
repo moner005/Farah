@@ -21,7 +21,7 @@ type FeaturedHallsState =
 
 function FeaturedNotice({ children }: { children: string }) {
   return (
-    <div className="border-gold/35 bg-ivory flex w-fit max-w-full items-center gap-3 rounded-control border px-4 py-2.5">
+    <div className="border-gold/35 bg-canvas flex w-fit max-w-full items-center gap-3 rounded-control border px-4 py-2.5">
       <ImageOff aria-hidden="true" className="text-gold-dark size-4 shrink-0" />
       <p className="text-muted text-sm leading-6">{children}</p>
     </div>
@@ -37,7 +37,7 @@ function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
       return (
         <div>
           <LoadingSpinner
-            className="text-navy mb-4"
+            className="text-action mb-4"
             label={copy.home.loading}
           />
           <div
@@ -58,7 +58,7 @@ function FeaturedHallsContent({ state }: { state: FeaturedHallsState }) {
             <button
               type="button"
               onClick={state.retry}
-              className="text-navy min-h-11 px-3 font-bold underline underline-offset-4"
+              className="text-action min-h-11 px-3 font-bold underline underline-offset-4"
             >
               {copy.home.retry}
             </button>
@@ -96,7 +96,7 @@ export function FeaturedHalls() {
       : resource;
   return (
     <section
-      className="home-featured bg-ivory relative isolate overflow-clip py-section"
+      className="home-featured bg-canvas relative isolate overflow-clip py-section"
       aria-labelledby="featured-halls-title"
     >
       <div aria-hidden="true" className="home-featured-arch home-parallax" />
@@ -109,14 +109,14 @@ export function FeaturedHalls() {
             <RoyalDivider className="mb-5" />
             <h2
               id="featured-halls-title"
-              className="text-midnight text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
+              className="text-heading text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl"
             >
               {copy.home.featuredTitle}
             </h2>
           </div>
           <Link
             to="/halls"
-            className="home-cta text-navy border-navy/60 hover:bg-navy hover:text-ivory focus-visible:outline-gold-dark inline-flex min-h-11 shrink-0 items-center gap-3 rounded-control border px-5 font-bold"
+            className="home-cta text-action border-action/60 hover:bg-navy hover:text-ivory focus-visible:outline-gold-dark inline-flex min-h-11 shrink-0 items-center gap-3 rounded-control border px-5 font-bold"
           >
             {copy.home.allHalls}
             {locale === 'ar' ? (

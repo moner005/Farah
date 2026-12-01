@@ -150,7 +150,7 @@ export function OwnerApplicationForm({
             value={account.name}
             readOnly
             dir="auto"
-            className="bg-ivory"
+            className="bg-canvas"
           />
           <Input
             name="contactPhone"
@@ -174,7 +174,7 @@ export function OwnerApplicationForm({
               dir="ltr"
               value={account.email}
               readOnly
-              className="bg-ivory"
+              className="bg-canvas"
             />
           </div>
           <Input

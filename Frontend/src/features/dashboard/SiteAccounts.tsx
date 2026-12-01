@@ -82,7 +82,7 @@ export function SiteAccounts({
 
   return (
     <section aria-labelledby="site-accounts-title" className="space-y-4">
-      <h2 id="site-accounts-title" className="text-midnight text-3xl font-bold">
+      <h2 id="site-accounts-title" className="text-heading text-3xl font-bold">
         إدارة الحسابات
       </h2>
       <Card
@@ -137,7 +137,7 @@ export function SiteAccounts({
           <li key={account.id} className="min-w-0">
             <Card variant="outlined" className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="text-midnight text-2xl font-bold wrap-anywhere">
+                <h3 className="text-heading text-2xl font-bold wrap-anywhere">
                   {account.name}
                 </h3>
                 <Badge

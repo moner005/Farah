@@ -65,7 +65,7 @@ export function LanguagePicker({ transparent }: { transparent: boolean }) {
       <div
         id={id}
         hidden={!open}
-        className="border-gold/35 bg-ivory text-midnight mt-1.5 min-w-36 rounded-control border p-1 lg:absolute lg:inset-e-0 lg:shadow-dialog"
+        className="border-gold/35 bg-canvas text-heading mt-1.5 min-w-36 rounded-control border p-1 lg:absolute lg:inset-e-0 lg:shadow-dialog"
       >
         {languages.map((option) => (
           <button

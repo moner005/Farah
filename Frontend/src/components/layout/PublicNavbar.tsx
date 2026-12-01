@@ -10,6 +10,7 @@ import { useLocale } from '@/i18n/useLocale';
 
 import { LanguagePicker } from './LanguagePicker';
 import { getPublicNavigation } from './publicNavigation';
+import { ThemeToggle } from './ThemeToggle';
 
 export function PublicNavbar({ overHero }: { overHero: boolean }) {
   const { session, logout } = useAuth();
@@ -102,7 +103,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
         overHero && '-mb-20',
         transparent
           ? 'border-gold-champagne/25 text-ivory'
-          : 'border-gold/25 bg-ivory text-midnight shadow-card',
+          : 'border-gold/25 bg-canvas text-heading shadow-card',
       )}
     >
       <Container
@@ -124,26 +125,29 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
             className={transparent ? 'drop-shadow-hero-logo' : undefined}
           />
         </Link>
-        <button
-          ref={toggleRef}
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="public-navigation"
-          aria-label={menuOpen ? copy.common.closeMenu : copy.common.openMenu}
-          onClick={() => setMenuOpen((open) => !open)}
-          className={cn(
-            'grid size-11 place-items-center rounded-control border border-current lg:hidden',
-            transparent && 'focus-visible:outline-gold-champagne',
-          )}
-        >
-          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </button>
+        <div className="flex items-center gap-2 lg:order-last">
+          <ThemeToggle />
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="public-navigation"
+            aria-label={menuOpen ? copy.common.closeMenu : copy.common.openMenu}
+            onClick={() => setMenuOpen((open) => !open)}
+            className={cn(
+              'grid size-11 place-items-center rounded-control border border-current lg:hidden',
+              transparent && 'focus-visible:outline-gold-champagne',
+            )}
+          >
+            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
+        </div>
         <nav
           id="public-navigation"
           data-open={menuOpen}
           aria-label={copy.common.mainNavigation}
           className={cn(
-            'public-nav-panel absolute inset-x-page top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-auto rounded-card border border-gold/35 bg-ivory p-2 shadow-dialog lg:static lg:flex lg:max-h-none lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-4 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
+            'public-nav-panel absolute inset-x-page top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-auto rounded-card border border-gold/35 bg-canvas p-2 shadow-dialog lg:static lg:flex lg:max-h-none lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-4 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
             menuOpen ? 'flex' : 'hidden',
           )}
         >
@@ -167,7 +171,7 @@ export function PublicNavbar({ overHero }: { overHero: boolean }) {
                   isActive &&
                     (transparent
                       ? 'text-gold-champagne'
-                      : 'bg-gold-champagne/30 text-midnight lg:bg-gold-champagne/15'),
+                      : 'bg-gold-champagne/30 text-heading lg:bg-gold-champagne/15'),
                   to === '/login' && 'border border-gold px-4 lg:px-4',
                 )
               }

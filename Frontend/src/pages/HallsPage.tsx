@@ -63,10 +63,10 @@ export function HallsPage() {
   return (
     <div className="space-y-7 sm:space-y-9">
       <Card className="route-notice border-gold/35">
-        <span className="border-gold/45 bg-ivory text-gold-dark mb-5 grid size-12 place-items-center rounded-full">
+        <span className="border-gold/45 bg-canvas text-gold-dark mb-5 grid size-12 place-items-center rounded-full">
           <CalendarDays aria-hidden="true" className="size-5" />
         </span>
-        <h1 className="text-midnight text-4xl leading-tight font-bold sm:text-5xl">
+        <h1 className="text-heading text-4xl leading-tight font-bold sm:text-5xl">
           {text.title}
         </h1>
         <Card variant="outlined" className="mt-5">
@@ -122,7 +122,7 @@ export function HallsPage() {
       >
         {halls.status === 'loading' && (
           <>
-            <LoadingSpinner label={text.loading} className="text-navy mb-4" />
+            <LoadingSpinner label={text.loading} className="text-action mb-4" />
             <div
               aria-hidden="true"
               className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"

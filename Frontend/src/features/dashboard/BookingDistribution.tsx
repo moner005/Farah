@@ -32,7 +32,7 @@ export function BookingDistribution({
   return (
     <Card variant="outlined" padding="sm">
       <figure className="space-y-3">
-        <figcaption className="text-midnight font-bold">
+        <figcaption className="text-heading font-bold">
           {month
             ? 'توزيع الحجوزات حسب أسبوع المناسبة'
             : 'توزيع الحجوزات حسب شهر المناسبة'}
@@ -52,7 +52,7 @@ export function BookingDistribution({
                 >
                   <span className="text-muted">{label}</span>
                   <span
-                    className="bg-ivory block h-2 rounded-full"
+                    className="bg-canvas block h-2 rounded-full"
                     aria-hidden="true"
                   >
                     <span
@@ -60,7 +60,7 @@ export function BookingDistribution({
                       style={{ width: `${(count / max) * 100}%` }}
                     />
                   </span>
-                  <bdi className="text-midnight font-bold">
+                  <bdi className="text-heading font-bold">
                     {numbers.format(count)}
                   </bdi>
                 </li>

@@ -134,7 +134,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
       <div className="auth-form-panel px-card py-8 sm:px-10 sm:py-12 lg:px-14">
         {auth.session.status === 'loading' ? (
           <div className="flex min-h-44 items-center justify-center">
-            <LoadingSpinner label={text.checking} className="text-navy" />
+            <LoadingSpinner label={text.checking} className="text-action" />
           </div>
         ) : (
           <>
@@ -223,7 +223,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               <Link
                 to={registration ? '/login' : '/register'}
                 state={location.state}
-                className="text-navy inline-flex min-h-11 items-center gap-1.5 font-bold underline-offset-4 hover:underline"
+                className="text-action inline-flex min-h-11 items-center gap-1.5 font-bold underline-offset-4 hover:underline"
               >
                 {registration ? text.signIn : text.createAccount}
                 {locale === 'ar' ? (

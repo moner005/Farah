@@ -38,7 +38,7 @@ export function HallCard({
         )}
       </div>
       <div className="p-card">
-        <h3 className="text-midnight text-3xl leading-snug font-bold wrap-anywhere">
+        <h3 className="text-heading text-3xl leading-snug font-bold wrap-anywhere">
           <bdi>{name}</bdi>
         </h3>
         <dl className="text-muted mt-3 space-y-2">
@@ -60,7 +60,7 @@ export function HallCard({
               {formatNumber(capacity, locale)} {copy.home.guests}
             </dd>
           </div>
-          <div className="text-midnight flex flex-wrap items-baseline gap-x-2">
+          <div className="text-heading flex flex-wrap items-baseline gap-x-2">
             <dt>{copy.home.basePrice}</dt>
             <dd className="font-bold">
               <bdi>{formatCurrency(basePriceSyp, locale)}</bdi>
@@ -69,7 +69,7 @@ export function HallCard({
         </dl>
         <Link
           to={detailsTo}
-          className="text-navy mt-4 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+          className="hall-card-link text-action mt-4 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
         >
           {copy.home.hallDetails}
           <span className="sr-only">

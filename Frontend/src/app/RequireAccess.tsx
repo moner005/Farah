@@ -18,7 +18,7 @@ export function RequireAccess({ role }: { role?: Role }) {
           <LoadingSpinner
             size="lg"
             label={copy.access.checking}
-            className="text-navy"
+            className="text-action"
           />
         </Card>
       );

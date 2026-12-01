@@ -42,7 +42,7 @@ export function HallDetailsView({ hallId, details }: Props) {
   const today = dateInLatakia();
   const [search, setSearch] = useSearchParams();
   const [selectedTime, setSelectedTime] = useState(() => search.get('time'));
-  const requestedDate = search.get('date');
+  const [requestedDate, setRequestedDate] = useState(() => search.get('date'));
   const [browsedMonth, setBrowsedMonth] = useState(() =>
     initialMonth(today, requestedDate),
   );
@@ -103,6 +103,7 @@ export function HallDetailsView({ hallId, details }: Props) {
       : null;
 
   function select(date: string | null, time?: string) {
+    setRequestedDate(date);
     setSelectedTime(time ?? null);
     const next = new URLSearchParams(search);
     if (date) next.set('date', date);
@@ -114,14 +115,14 @@ export function HallDetailsView({ hallId, details }: Props) {
 
   function changeMonth(next: string) {
     setBrowsedMonth(next);
-    if (search.has('date') || search.has('time')) select(null);
+    if (requestedDate || selectedTime) select(null);
   }
 
   return (
     <div className="hall-details space-y-7 sm:space-y-10">
       <Link
         to="/halls"
-        className="text-navy inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+        className="text-action inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
       >
         {locale === 'ar' ? (
           <ArrowLeft aria-hidden="true" className="size-4 rotate-180" />
@@ -159,7 +160,7 @@ export function HallDetailsView({ hallId, details }: Props) {
 
       {details.status === 'loading' && (
         <div className="space-y-3">
-          <LoadingSpinner label={text.loading} className="text-navy" />
+          <LoadingSpinner label={text.loading} className="text-action" />
           <Skeleton className="aspect-[16/7]" />
         </div>
       )}
@@ -195,7 +196,7 @@ export function HallDetailsView({ hallId, details }: Props) {
           {hall && (
             <>
               <section className="scroll-reveal border-border bg-surface rounded-card border p-card">
-                <h2 className="text-midnight text-3xl font-bold">
+                <h2 className="text-heading text-3xl font-bold">
                   {text.about}
                 </h2>
                 <p className="text-muted mt-3 leading-8 whitespace-pre-line">
@@ -203,7 +204,7 @@ export function HallDetailsView({ hallId, details }: Props) {
                 </p>
               </section>
               <section className="scroll-reveal border-border bg-surface rounded-card border p-card">
-                <h2 className="text-midnight text-3xl font-bold">
+                <h2 className="text-heading text-3xl font-bold">
                   {text.services}
                 </h2>
                 {hall.services.length ? (
@@ -216,7 +217,7 @@ export function HallDetailsView({ hallId, details }: Props) {
                         <dt>
                           <bdi>{service.name}</bdi>
                         </dt>
-                        <dd className="text-navy font-bold">
+                        <dd className="text-action font-bold">
                           <bdi>{formatCurrency(service.priceSyp, locale)}</bdi>
                         </dd>
                       </div>
@@ -242,7 +243,7 @@ export function HallDetailsView({ hallId, details }: Props) {
           </div>
           {date && (
             <fieldset className="border-gold/40 bg-surface rounded-card border p-card">
-              <legend className="text-midnight px-2 text-xl font-bold">
+              <legend className="text-heading px-2 text-xl font-bold">
                 {text.startTimes}
               </legend>
               {times.length ? (
@@ -250,14 +251,14 @@ export function HallDetailsView({ hallId, details }: Props) {
                   {times.map((slot) => (
                     <label
                       key={slot.id}
-                      className="border-border text-navy has-[:checked]:border-navy has-[:checked]:bg-navy/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 font-bold"
+                      className="border-border text-action has-[:checked]:border-action has-[:checked]:bg-action/10 flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 font-bold"
                     >
                       <input
                         type="radio"
                         name="event-start-time"
                         checked={time?.id === slot.id}
                         onChange={() => select(date, slot.id)}
-                        className="accent-navy size-4"
+                        className="accent-action size-4"
                       />
                       <bdi>{slot.label}</bdi>
                     </label>
@@ -281,7 +282,7 @@ export function HallDetailsView({ hallId, details }: Props) {
               />
               <h2
                 id="hall-booking-title"
-                className="text-midnight text-3xl font-bold"
+                className="text-heading text-3xl font-bold"
               >
                 {text.bookingSummary}
               </h2>
@@ -289,7 +290,7 @@ export function HallDetailsView({ hallId, details }: Props) {
             <dl className="text-muted border-border my-4 space-y-3 border-y py-4">
               <div className="flex justify-between gap-3">
                 <dt>{text.basePrice}</dt>
-                <dd className="text-midnight text-end font-bold">
+                <dd className="text-heading text-end font-bold">
                   {hall ? (
                     <bdi>{formatCurrency(hall.basePriceSyp, locale)}</bdi>
                   ) : (
@@ -299,7 +300,7 @@ export function HallDetailsView({ hallId, details }: Props) {
               </div>
               <div className="flex justify-between gap-3">
                 <dt>{text.date}</dt>
-                <dd className="text-midnight text-end font-bold">
+                <dd className="text-heading text-end font-bold">
                   {date
                     ? dateLabel.format(new Date(`${date}T00:00:00Z`))
                     : text.noDate}
@@ -307,7 +308,7 @@ export function HallDetailsView({ hallId, details }: Props) {
               </div>
               <div className="flex justify-between gap-3">
                 <dt>{text.startTime}</dt>
-                <dd className="text-midnight text-end font-bold">
+                <dd className="text-heading text-end font-bold">
                   {time ? <bdi>{time.label}</bdi> : text.noDate}
                 </dd>
               </div>

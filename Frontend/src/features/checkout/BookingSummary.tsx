@@ -49,7 +49,7 @@ export function BookingSummary({
           />
           <h2
             id="checkout-summary-title"
-            className="text-midnight text-3xl leading-tight font-bold"
+            className="text-heading text-3xl leading-tight font-bold"
           >
             {text.summary}
           </h2>
@@ -95,7 +95,7 @@ export function BookingSummary({
               </dd>
             </div>
           )}
-          <div className="border-gold/35 text-midnight border-t pt-3 font-bold">
+          <div className="border-gold/35 text-heading border-t pt-3 font-bold">
             <dt>{text.total}</dt>
             <dd>
               <Amount
@@ -128,7 +128,7 @@ export function BookingSummary({
         </dl>
         {state.status === 'loading' && (
           <div className="mt-4">
-            <LoadingSpinner label={text.quoteLoading} className="text-navy" />
+            <LoadingSpinner label={text.quoteLoading} className="text-action" />
           </div>
         )}
         {state.status === 'error' && (
@@ -149,7 +149,7 @@ export function BookingSummary({
         {quote ? (
           <a
             href="#checkout-payment"
-            className="text-navy hover:bg-ivory border-gold/45 mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-3 text-center font-bold transition-colors"
+            className="text-action hover:bg-canvas border-gold/45 mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-3 text-center font-bold transition-colors"
           >
             {text.paymentMethodLink}
             {locale === 'ar' ? (

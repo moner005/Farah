@@ -4,6 +4,19 @@
   initial-value: 0deg;
 }
 
+.hall-card-link::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  content: '';
+}
+
+.hall-card-link:focus-visible::after {
+  border-radius: var(--radius-card);
+  outline: 2px solid var(--color-gold-dark);
+  outline-offset: -3px;
+}
+
 .cinematic-hall-card:focus-within {
   border-color: var(--color-gold);
   box-shadow: var(--shadow-lift);
@@ -35,7 +48,7 @@
       var(--color-gold-dark),
       var(--color-gold-royal) 54%,
       var(--color-gold-champagne) 72%,
-      var(--color-ivory) 77%,
+      var(--color-canvas) 77%,
       var(--color-gold) 88%,
       var(--color-gold-dark)
     );

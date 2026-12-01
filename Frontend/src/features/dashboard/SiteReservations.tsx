@@ -41,7 +41,7 @@ function ReservationDetails({ reservation }: { reservation: Reservation }) {
             paidAtFormat.format(new Date(reservation.paidAt)),
           ],
         ].map(([label, value]) => (
-          <div key={label} className="bg-ivory rounded-control p-3">
+          <div key={label} className="bg-canvas rounded-control p-3">
             <dt className="text-muted text-sm">{label}</dt>
             <dd className="mt-1 font-bold wrap-anywhere">
               <bdi>{value}</bdi>
@@ -49,7 +49,7 @@ function ReservationDetails({ reservation }: { reservation: Reservation }) {
           </div>
         ))}
       </dl>
-      <h3 className="text-midnight text-xl font-bold">الخدمات المختارة</h3>
+      <h3 className="text-heading text-xl font-bold">الخدمات المختارة</h3>
       {reservation.services.length ? (
         <ul className="divide-border divide-y">
           {reservation.services.map((service) => (
@@ -110,7 +110,7 @@ export function SiteReservations({ client }: { client: SiteClient }) {
     <section aria-labelledby="site-reservations-title" className="space-y-4">
       <h2
         id="site-reservations-title"
-        className="text-midnight text-3xl font-bold"
+        className="text-heading text-3xl font-bold"
       >
         إدارة الحجوزات المؤكدة
       </h2>
@@ -226,7 +226,7 @@ export function SiteReservations({ client }: { client: SiteClient }) {
               <tr key={reservation.id}>
                 <td>
                   <div className="mb-1 flex items-center gap-2">
-                    <p className="text-midnight min-w-0 font-bold wrap-anywhere">
+                    <p className="text-heading min-w-0 font-bold wrap-anywhere">
                       {reservation.hallName}
                     </p>
                     <Badge

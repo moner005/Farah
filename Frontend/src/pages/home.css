@@ -16,7 +16,7 @@
   border: 1px solid color-mix(in oklab, var(--color-gold) 23%, transparent);
   border-radius: 50% 50% 0 0;
   box-shadow:
-    0 0 0 0.65rem var(--color-ivory),
+    0 0 0 0.65rem var(--color-canvas),
     0 0 0 calc(0.65rem + 1px)
       color-mix(in oklab, var(--color-gold) 15%, transparent);
 }

@@ -51,7 +51,7 @@ export function Select({
         </select>
         <ChevronDown
           aria-hidden="true"
-          className="text-navy pointer-events-none absolute inset-e-4 top-1/2 size-4 -translate-y-1/2"
+          className="text-action pointer-events-none absolute inset-e-4 top-1/2 size-4 -translate-y-1/2"
         />
       </div>
     </FieldFrame>
