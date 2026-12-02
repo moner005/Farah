@@ -425,7 +425,7 @@ export const messages = {
       validation: {
         name: 'أدخل الاسم الكامل، بحد أقصى ١٠٠ محرف.',
         email: 'أدخل بريداً إلكترونياً صالحاً، بحد أقصى ٢٥٤ محرفاً.',
-        phone: 'أدخل رقم هاتف من ٥ إلى ٣٠ محرفاً.',
+        phone: 'أدخل رقم جوّال سوري من ١٠ أرقام يبدأ بـ 09.',
         password: 'أدخل كلمة مرور من ١٢ إلى ١٢٨ محرفاً.',
         confirmation: 'أعد كتابة كلمة المرور نفسها للتأكيد.',
       },
@@ -450,6 +450,7 @@ export const messages = {
       showPassword: 'إظهار',
       hidePassword: 'إخفاء',
       passwordHint: 'من ١٢ إلى ١٢٨ محرفاً.',
+      phoneHint: 'أدخل الرقم المحلي، وسنضيف رمز سوريا +963 تلقائياً.',
       strength: 'قوة كلمة المرور',
       strengthLabels: ['ضعيفة', 'متوسطة', 'جيدة', 'قوية'],
       unset: 'لم تُحدّد',
@@ -471,7 +472,7 @@ export const messages = {
       validation: {
         name: 'Enter a full name of no more than 100 characters.',
         email: 'Enter a valid email address of no more than 254 characters.',
-        phone: 'Enter a phone number between 5 and 30 characters.',
+        phone: 'Enter a 10-digit Syrian mobile number starting with 09.',
         password: 'Enter a password between 12 and 128 characters.',
         confirmation: 'Enter the same password again to confirm.',
       },
@@ -498,6 +499,7 @@ export const messages = {
       showPassword: 'Show',
       hidePassword: 'Hide',
       passwordHint: '12 to 128 characters.',
+      phoneHint: 'Enter the local number. Syria’s +963 code is added for you.',
       strength: 'Password strength',
       strengthLabels: ['Weak', 'Fair', 'Good', 'Strong'],
       unset: 'Not set',

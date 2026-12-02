@@ -44,7 +44,7 @@ export function PasswordField({
             name={name}
             type={visible ? 'text' : 'password'}
             autoComplete={autoComplete}
-            dir="auto"
+            dir="ltr"
             required
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={fieldDescription(id, hint, error, meterId)}
@@ -54,14 +54,14 @@ export function PasswordField({
                     setScore(passwordStrength(event.currentTarget.value))
                 : undefined
             }
-            className={cn(controlClasses, 'pe-14!')}
+            className={cn(controlClasses, 'pr-14! text-left')}
           />
           <button
             type="button"
             aria-controls={id}
             aria-label={`${visible ? text.hidePassword : text.showPassword} ${label}`}
             onClick={() => setVisible(!visible)}
-            className="text-action hover:bg-canvas absolute inset-e-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-control transition-colors"
+            className="text-action hover:bg-canvas absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-control transition-colors"
           >
             {visible ? (
               <EyeOff aria-hidden="true" className="size-5" />

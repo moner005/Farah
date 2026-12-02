@@ -7,6 +7,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useLocale } from '@/i18n/useLocale';
 import { authDestination } from './authDestination';
 import { PasswordField } from './PasswordField';
+import { SyrianPhoneField } from './SyrianPhoneField';
 import { useAuth } from './session';
 import './auth.css';
 
@@ -59,14 +60,14 @@ export function AuthPage({ mode }: { mode: Mode }) {
     const field = (name: Field) => String(values.get(name) ?? '');
     const email = field('email').trim().toLowerCase();
     const name = field('name').trim();
-    const phone = field('phone').trim();
+    const localPhone = field('phone');
     const password = field('password');
     const issues: Errors = {};
 
     if (registration && (!name || [...name].length > 100)) issues.name = 'name';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email) || email.length > 254)
       issues.email = 'email';
-    if (registration && ([...phone].length < 5 || [...phone].length > 30))
+    if (registration && !/^09[0-9]{8}$/.test(localPhone))
       issues.phone = 'phone';
     if ([...password].length < 12 || [...password].length > 128)
       issues.password = 'password';
@@ -91,7 +92,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     try {
       if (registration)
         await auth.register(
-          { name, email, phone, password },
+          { name, email, phone: '+963' + localPhone.slice(1), password },
           controller.signal,
         );
       else await auth.login({ email, password }, controller.signal);
@@ -168,16 +169,12 @@ export function AuthPage({ mode }: { mode: Mode }) {
                   required
                 />
                 {registration && (
-                  <Input
-                    name="phone"
+                  <SyrianPhoneField
                     label={text.fields.phone}
-                    type="tel"
-                    dir="ltr"
-                    autoComplete="tel"
+                    hint={text.phoneHint}
                     error={
                       errors.phone ? text.validation[errors.phone] : undefined
                     }
-                    required
                   />
                 )}
                 <PasswordField
